@@ -1,0 +1,53 @@
+{
+  "name": "06 \ud83d\udd01 Rerun Task",
+  "nodes": [
+    {
+      "id": "dfb1c841688d",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "5105ae35371d",
+      "name": "Call OS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        200
+      ],
+      "parameters": {
+        "url": "=http://127.0.0.1:5679/api/task/{{ $('Start').first().json.task_id }}/run",
+        "method": "POST",
+        "sendBody": true,
+        "jsonParameters": true,
+        "bodyParametersJson": "{}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Call OS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "versionId": "06-\ud83d\udd01-Rerun-Task-v1"
+}

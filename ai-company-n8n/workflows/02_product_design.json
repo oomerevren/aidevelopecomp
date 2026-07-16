@@ -1,0 +1,101 @@
+{
+  "name": "02 🎨 Product & Design (Head of Product, PM, UX Research, Designer)",
+  "nodes": [
+    {
+      "parameters": {
+        "inputFields": { "values": [
+          { "name": "request_id", "type": "string" },
+          { "name": "brief", "type": "string" },
+          { "name": "clevel_approval", "type": "string" }
+        ]}
+      },
+      "id": "b2000000-0000-4000-8000-000000000001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "let brief = $input.first().json.brief; let cl = $input.first().json.clevel_approval;\nif (typeof brief === 'string') try { brief = JSON.parse(brief); } catch(e){}\nif (typeof cl === 'string') try { cl = JSON.parse(cl); } catch(e){}\nreturn [{ json: { brief, clevel: cl, request_id: $input.first().json.request_id } }];"
+      },
+      "id": "b2000000-0000-4000-8000-000000000002",
+      "name": "Normalize Inputs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sen Head of Product'sın. Aşağıdaki onaylanmış brief'i sahiplen ve hangi PM'e (hangi squad'a) atayacağını, sprint kapsamını, RICE skorunu belirle.\n\nBRIEF: {{ JSON.stringify($json.brief, null, 2) }}\n\nSADECE JSON:\n{\n  \"role\": \"Head of Product\",\n  \"assigned_squad\": \"AI_Squad | Payments_Squad | Core_Squad | Growth_Squad | Mobile_Squad\",\n  \"assigned_pm_index\": 1,\n  \"rice_score\": { \"reach\": 0, \"impact\": 0, \"confidence\": 0, \"effort\": 0, \"rice\": 0 },\n  \"sprint_target\": \"Bu sprint'in hedefi...\",\n  \"scope_in\": [\"dahil1\"],\n  \"scope_out\": [\"hariç1\"],\n  \"dependencies\": [\"bağ1\"],\n  \"timeline_weeks\": 0\n}",
+        "options": { "systemMessage": "Türkçe, sade, karar verici. Sadece JSON döndür.", "temperature": 0.3, "maxTokens": 900 }
+      },
+      "id": "b2000000-0000-4000-8000-000000000003",
+      "name": "Head of Product - Atama & Kapsam",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sen atanmış Product Manager'sın. Kullanıcının göreceği her detayı yaz. User story'leri, kabul kriterlerini, edge case'leri, başarı metriklerini ve Figma brief'ini dökümanlaştır.\n\nBRIEF: {{ JSON.stringify($('Normalize Inputs').first().json.brief, null, 2) }}\n\nHOP KARARI: {{ $json.output || JSON.stringify($json) }}\n\nJSON ÇIKTI:\n{\n  \"role\": \"Product Manager\",\n  \"squad_assigned\": \"...\",\n  \"epic_title\": \"Epic adı\",\n  \"user_stories\": [\n    { \"id\": \"US-01\", \"as_a\": \"...\", \"i_want\": \"...\", \"so_that\": \"...\", \"acceptance_criteria\": [\"AC1\", \"AC2\"] }\n  ],\n  \"edge_cases\": [\"ec1\"],\n  \"non_functional_requirements\": [\"nfr1\"],\n  \"success_metrics\": { \"primary\": \"...\", \"secondary\": [\"...\"] },\n  \"figma_brief\": { \"screens_required\": [\"ekran1\"], \"navigation\": \"...\", \"branding\": \"mevcut tasarım sistemini kullan\" },\n  \"jira_tickets_draft\": [{ \"title\": \"...\", \"type\": \"Story|Task|Bug\", \"description\": \"...\", \"story_points_estimate\": 0 }]\n}",
+        "options": { "systemMessage": "Detaycı PM ajanı. Türkçe. Sadece JSON döndür.", "temperature": 0.3, "maxTokens": 2500 }
+      },
+      "id": "b2000000-0000-4000-8000-000000000004",
+      "name": "Product Manager - PRD & User Stories",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [780, 300]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sen Kullanıcı Araştırmacısısın. Bu özellik doğrulanmalı. Araştırma planını çıkar.\n\nPRD: {{ $json.output || JSON.stringify($json) }}\n\nJSON:\n{\n  \"role\": \"User Researcher\",\n  \"research_questions\": [\"q1\"],\n  \"target_segments\": [\"seg1\"],\n  \"sample_size\": 10,\n  \"methodology\": \"1:1 görüşme + anket\",\n  \"survey_draft\": [{ \"q\": \"...\", \"type\": \"likert|open|multi\", \"options\": [] }],\n  \"interview_guide\": [\"soru1\"],\n  \"expected_insights\": [\"beklenen1\"],\n  \"risk_flags\": [\"risk1\"]\n}",
+        "options": { "systemMessage": "Psikoloji/istatistik meraklısı, ampirik. Sadece JSON döndür.", "temperature": 0.5, "maxTokens": 1200 }
+      },
+      "id": "b2000000-0000-4000-8000-000000000005",
+      "name": "User Researcher - Doğrulama Planı",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [1060, 180]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sen UI/UX Designer'sın. PM'den gelen PRD'yi Figma tasarıma çevir.\n\nPRD: {{ JSON.stringify($('Product Manager - PRD & User Stories').first().json, null, 2) }}\n\nJSON:\n{\n  \"role\": \"UI/UX Designer\",\n  \"design_system\": \"Material 3 + özel marka token'ları\",\n  \"information_architecture\": { \"nav\": \"...\", \"hierarchy\": \"...\" },\n  \"user_flow\": [\"Adım 1: ...\", \"Adım 2: ...\"],\n  \"wireframes\": [\n    {\n      \"screen_id\": \"WF-01\",\n      \"screen_name\": \"...\",\n      \"ascii_wireframe\": \"\\n+-------------------------------+\\n| Header (Logo / Nav / Avatar) |\\n+-------------------------------+\\n| Hero / Başlık                 |\\n| ...                            |\\n+-------------------------------+\\n\",\n      \"notes\": \"...\"\n    }\n  ],\n  \"high_fidelity_spec\": [\n    {\n      \"screen_id\": \"HF-01\",\n      \"screen_name\": \"...\",\n      \"layout\": \"...\",\n      \"colors\": { \"primary\": \"#6366F1\", \"bg\": \"#FAFAFA\", \"text\": \"#1F2937\" },\n      \"typography\": { \"h1\": \"Inter 32/40 700\", \"body\": \"Inter 15/24 400\" },\n      \"spacing\": \"8px grid\",\n      \"components_used\": [\"shadcn/Button\", \"shadcn/Input\", \"shadcn/Card\"],\n      \"states\": { \"default\": \"...\", \"loading\": \"skeleton\", \"empty\": \"...\", \"error\": \"toast\", \"success\": \"check icon + snackbar\" },\n      \"interactions\": [\"butona bas -> API çağrısı -> sonucu modalda göster\"]\n    }\n  ],\n  \"responsive_behavior\": {\n    \"mobile\": \"tek kolonlu, alt tab bar\",\n    \"tablet\": \"iki kolonlu\",\n    \"desktop\": \"üç kolonlu sidebar + main\"\n  },\n  \"accessibility_checklist\": [\"Kontrast 4.5:1\", \"Tüm interaktif öğelerde aria-label\", \"Focus ring görünür\", \"Klavye ile gezinme\"]\n}",
+        "options": { "systemMessage": "Figma'ya aktarılabilecek detay seviyesinde, görsel zekâsı yüksek. Sadece JSON döndür.", "temperature": 0.6, "maxTokens": 3500 }
+      },
+      "id": "b2000000-0000-4000-8000-000000000006",
+      "name": "UI/UX Designer - Figma Tasarım",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [1060, 420]
+    },
+    {
+      "parameters": {
+        "jsCode": "function p(item) {\n  let o = item.json || item;\n  if (typeof o.output === 'string') {\n    let s = o.output.replace(/^```json\\s*/i,'').replace(/^```\\s*/,'').replace(/```$/,'').trim();\n    try { o = JSON.parse(s); } catch(e) { o = { parse_error: e.message, raw: s }; }\n  }\n  return o;\n}\nconst hop = p($('Head of Product - Atama & Kapsam').first());\nconst pm  = p($('Product Manager - PRD & User Stories').first());\nconst ur  = p($('User Researcher - Doğrulama Planı').first());\nconst dx  = p($('UI/UX Designer - Figma Tasarım').first());\nreturn [{ json: { request_id: $('Normalize Inputs').first().json.request_id, product_design: { hop, pm, user_research: ur, design: dx }, status: 'design_complete' } }];"
+      },
+      "id": "b2000000-0000-4000-8000-000000000010",
+      "name": "Product Output Birleştir",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1350, 300]
+    }
+  ],
+  "connections": {
+    "Start": { "main": [[{ "node": "Normalize Inputs", "type": "main", "index": 0 }]] },
+    "Normalize Inputs": { "main": [[{ "node": "Head of Product - Atama & Kapsam", "type": "main", "index": 0 }]] },
+    "Head of Product - Atama & Kapsam": { "main": [[{ "node": "Product Manager - PRD & User Stories", "type": "main", "index": 0 }]] },
+    "Product Manager - PRD & User Stories": {
+      "main": [
+        [{ "node": "User Researcher - Doğrulama Planı", "type": "main", "index": 0 },
+         { "node": "UI/UX Designer - Figma Tasarım", "type": "main", "index": 0 }]
+      ]
+    },
+    "User Researcher - Doğrulama Planı": { "main": [[{ "node": "Product Output Birleştir", "type": "main", "index": 0 }]] },
+    "UI/UX Designer - Figma Tasarım": { "main": [[{ "node": "Product Output Birleştir", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

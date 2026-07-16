@@ -1,0 +1,45 @@
+{
+  "name": "06 📣 Marketing & Sales (CMO, Growth, Content, Sales, Partnerships)",
+  "nodes": [
+    { "parameters": { "inputFields": { "values": [{"name":"request_id","type":"string"},{"name":"launch","type":"string"}]}}, "id":"b6-1","name":"Start","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[0,300]},
+    { "parameters": { "jsCode": "let l=$input.first().json.launch; if(typeof l==='string')try{l=JSON.parse(l)}catch(e){} return [{json:{...$input.first().json,launch:l||{}}}];" }, "id":"b6-2","name":"Normalize","type":"n8n-nodes-base.code","typeVersion":2,"position":[250,300]},
+    { "parameters": {
+        "promptType":"define",
+        "text":"Sen CMO'sun. Go-to-Market stratejisi belirle.\n\nLansman bilgisi: {{ JSON.stringify($json.launch, null, 2) }}\n\nJSON: { \"role\":\"CMO\", \"positioning_statement\": \"[Ürün] [hedef kitle] için [kategori] sağlar, çünkü [benzersiz değer]. [Rakip]'ten farklı olarak [fark].\", \"key_messages\": [\"m1\",\"m2\",\"m3\"], \"target_personas\": [\"p1\"], \"channel_mix\": {\"paid_ads\":0.4,\"content_seo\":0.2,\"social\":0.2,\"pr\":0.1,\"partnerships\":0.1}, \"launch_timeline\": {\"t_minus_14\":\"...\",\"t_minus_7\":\"...\",\"launch_day\":\"...\",\"t_plus_30\":\"...\"}, \"total_budget_usd\":50000, \"north_star_metric\":\"...\", \"kpis\":{\"signups\":10000,\"paid_conversion_pct\":5,\"cac_usd\":40} }",
+        "options":{"systemMessage":"Büyüme odaklı, yaratıcı ama sayıları bilen CMO. Sadece JSON.","temperature":0.4,"maxTokens":1500}
+      }, "id":"b6-3","name":"CMO - GTM Stratejisi","type":"@n8n/n8n-nodes-langchain.agent","typeVersion":1.7,"position":[500,180]},
+    { "parameters": {
+        "promptType":"define",
+        "text":"Sen Growth/Dijital Pazarlama Uzmanısın. Reklam kampanyalarını tasarla.\n\nGTM: {{ $json.output || JSON.stringify($json) }}\n\nJSON: { \"role\":\"Growth Marketing\", \"campaigns\": [ {\"platform\":\"Google|Meta|LinkedIn|TikTok\",\"objective\":\"conversion\",\"targeting\":\"...\",\"budget_usd\":5000,\"creative_brief\":{\"headlines\":[\"...\"],\"primary_text\":\"...\",\"cta\":\"Kaydol\"},\"bid_strategy\":\"lowest_cost\"} ], \"landing_page_recommendations\": [\"...\"], \"ab_test_plan\": [\"test1: headline A vs B\"], \"remarketing_audiences\": [\"site visitors 30d\",\"cart abandoners\"] }",
+        "options":{"systemMessage":"Performans pazarlamacı. ROI odaklı. Sadece JSON.","temperature":0.5,"maxTokens":1800}
+      }, "id":"b6-4","name":"Growth - Kampanyalar","type":"@n8n/n8n-nodes-langchain.agent","typeVersion":1.7,"position":[780,80]},
+    { "parameters": {
+        "promptType":"define",
+        "text":"Sen Content & SEO Uzmanısın. Lansman içeriklerini üret.\n\nGTM: {{ JSON.stringify($('CMO - GTM Stratejisi').first().json, null, 2) }}\n\nJSON: { \"role\":\"Content/SEO\", \"keyword_map\": [ {\"keyword\":\"...\",\"intent\":\"commercial|informational\",\"monthly_search_volume\":0,\"priority\":\"high\"} ], \"blog_post\": {\"title\":\"...\",\"meta_description\":\"...\",\"slugs\":[\"/blog/...\"],\"outline\":[\"H1\",\"H2\"]}, \"social_posts\": {\"linkedin\":\"...\",\"x_twitter\":\"...\",\"instagram\":\"...\"}, \"press_release\": {\"headline\":\"...\",\"body\":\"...\"}, \"launch_email\": {\"subject\":\"...\",\"preheader\":\"...\",\"body_html\":\"<html>...</html>\"}, \"seo_technical\": [\"sitemap.xml güncelle\",\"structured data ekle\"] }",
+        "options":{"systemMessage":"İçerik üretici, SEO bilgisi yüksek. Sadece JSON.","temperature":0.7,"maxTokens":3500}
+      }, "id":"b6-5","name":"Content & SEO - İçerik","type":"@n8n/n8n-nodes-langchain.agent","typeVersion":1.7,"position":[780,280]},
+    { "parameters": {
+        "promptType":"define",
+        "text":"Sen Sales/Account Executive'sin. B2B satış materyallerini hazırla.\n\nGTM: {{ JSON.stringify($('CMO - GTM Stratejisi').first().json, null, 2) }}\n\nJSON: { \"role\":\"Sales\", \"pitch_deck_structure\": [\"Problem\",\"Solution\",\"Demo\",\"Pricing\",\"FAQ\",\"Next Steps\"], \"pricing_packages\": [ {\"tier\":\"Starter\",\"price_usd\":29,\"included\":[...]}, {\"tier\":\"Pro\",\"price_usd\":99,\"included\":[...]}, {\"tier\":\"Enterprise\",\"price_usd\":\"custom\",\"included\":[...]} ], \"elevator_pitch_30s\":\"...\", \"objection_handling\": [ {\"objection\":\"Çok pahalı\",\"response\":\"...\"} ], \"cold_outreach_sequence\": [ {\"day\":1,\"channel\":\"email\",\"template\":\"...\"} ], \"demo_flow\": [\"...\"] }",
+        "options":{"systemMessage":"Kapanış odaklı satışçı. Sadece JSON.","temperature":0.4,"maxTokens":2000}
+      }, "id":"b6-6","name":"Sales - Satış","type":"@n8n/n8n-nodes-langchain.agent","typeVersion":1.7,"position":[780,480]},
+    { "parameters": {
+        "promptType":"define",
+        "text":"Sen Partnerships Manager'sın. Stratejik işbirlikleri planla.\n\nGTM: {{ JSON.stringify($('CMO - GTM Stratejisi').first().json, null, 2) }}\n\nJSON: { \"role\":\"Partnerships\", \"partner_types\": [\"tech\",\"channel\",\"co-marketing\"], \"top_prospects\": [\"Şirket A (entegrasyon)\",\"...\"], \"outreach_email\": {\"subject\":\"...\",\"body\":\"...\"}, \"co_marketing_ideas\": [\"ortak webinar\"], \"revenue_share_model\": \"%20 referral komisyonu\", \"integration_roadmap\": [\"Zapier\",\"Slack\",\"Notion\"] }",
+        "options":{"systemMessage":"İlişki kurucu, uzun vadeli düşünen. Sadece JSON.","temperature":0.5,"maxTokens":1500}
+      }, "id":"b6-7","name":"Partnerships - İşbirlikleri","type":"@n8n/n8n-nodes-langchain.agent","typeVersion":1.7,"position":[780,680]},
+    { "parameters": {
+        "jsCode": "function p(i){let o=i.json||i; if(typeof o.output==='string'){let s=o.output.replace(/^```json\\s*/i,'').replace(/^```\\s*/,'').replace(/```$/,'').trim();try{o=JSON.parse(s)}catch(e){o={parse_error:e.message,raw:s}}} return o;}\nreturn [{json:{request_id:$('Normalize').first().json.request_id,marketing:{cmo:p($('CMO - GTM Stratejisi').first()),growth:p($('Growth - Kampanyalar').first()),content:p($('Content & SEO - İçerik').first())},sales:p($('Sales - Satış').first()),partnerships:p($('Partnerships - İşbirlikleri').first()),status:'gtm_ready'}}];"
+      }, "id":"b6-8","name":"Marketing/Sales Birleştir","type":"n8n-nodes-base.code","typeVersion":2,"position":[1100,380]}
+  ],
+  "connections": {
+    "Start":{"main":[[{"node":"Normalize","type":"main","index":0}]]},
+    "Normalize":{"main":[[{"node":"CMO - GTM Stratejisi","type":"main","index":0}]]},
+    "CMO - GTM Stratejisi":{"main":[[{"node":"Growth - Kampanyalar","type":"main","index":0},{"node":"Content & SEO - İçerik","type":"main","index":0},{"node":"Sales - Satış","type":"main","index":0},{"node":"Partnerships - İşbirlikleri","type":"main","index":0}]]},
+    "Growth - Kampanyalar":{"main":[[{"node":"Marketing/Sales Birleştir","type":"main","index":0}]]},
+    "Content & SEO - İçerik":{"main":[[{"node":"Marketing/Sales Birleştir","type":"main","index":0}]]},
+    "Sales - Satış":{"main":[[{"node":"Marketing/Sales Birleştir","type":"main","index":0}]]},
+    "Partnerships - İşbirlikleri":{"main":[[{"node":"Marketing/Sales Birleştir","type":"main","index":0}]]}
+  },
+  "settings":{"executionOrder":"v1"}
+}

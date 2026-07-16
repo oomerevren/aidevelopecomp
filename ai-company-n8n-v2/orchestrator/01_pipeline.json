@@ -1,0 +1,206 @@
+{
+  "name": "01 ⚙️ Master Pipeline Planner",
+  "nodes": [
+    {
+      "id": "w0000001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        600
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "w0000002",
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        600
+      ],
+      "parameters": {
+        "jsCode": "let input = $input.first().json || {};\nif (typeof input.body === 'string') {\n  try { input = Object.assign({}, input, JSON.parse(input.body)); } catch (e) {}\n}\nconst rid = input.request_id || ('req_' + $random.uuid().slice(0,8));\nreturn [{ json: Object.assign({}, input, {\n  request_id: rid,\n  _meta: {\n    workflow_id: '01_pipeline',\n    workflow_name: '01 ⚙️ Master Pipeline Planner',\n    started_at: new Date().toISOString(),\n    retry_count: 0\n  }\n})}];"
+      }
+    },
+    {
+      "id": "w0000003",
+      "name": "Pipeline Planner",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        600,
+        600
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Proje icin asamali plan cikar. Kullanabilecegin workflow IDleri: 10_strategy,11_investment,12_roadmap,13_architecture_board,14_risk_review,15_budget,16_pricing,17_exec_comms,18_legal_compliance,19_go_no_go,20_prd,21_prd_review,22_user_research,23_metrics,24_roadmap_squad,25_jobs_to_be_done,26_prd_signoff,30_design_system,31_wireframes,32_hifi_design,33_a11y_design,34_design_review,40_tech_spec,41_task_breakdown,42_backend_impl,43_frontend_impl,44_mobile_impl,45_api_contract,46_database,47_code_review,48_integration,49_build_verify,50_ai_design,51_rag,52_prompts,53_eval,54_finetune,55_tracking_plan,56_etl,57_dashboard,58_ab_test,60_test_strategy,61_unit_tests,62_e2e_tests,63_manual,64_perf,70_ci,71_infra,72_deploy,73_monitoring,74_release_notes,80_threat_model,81_sast_dast,82_pentest,85_slo,86_incident_runbook,87_chaos,88_postmortem,90_gtm_strategy,91_positioning,92_paid_ads,93_content_seo,94_social,95_pr_launch,100_sales_playbook,101_pitch_deck,102_outbound,103_partnerships,110_onboarding,111_docs_help,112_support_runbook,113_retention,114_esc_management,120_hiring_plan,121_onboarding_internal,122_perf_review,130_tos_pp,131_contracts,132_ip,140_budget_detail,141_pricing_model,142_forecast,150_launch_event,151_ops_checklist,155_tech_radar,156_horizon,157_dev_ecosystem,165_i18n,166_docs_site,167_sdk,168_status_page,175_error_detect,176_auto_fix,177_regression_scan,178_cost_guard,179_agent_monitor,185_user_feedback,186_nps_analysis,187_loop_back.\nJSON: { \"phases\":[{ \"phase_id\":1,\"workflows\":[...],\"parallel\":false,\"purpose\":\"...\"}] }.\nProje: {{ JSON.stringify($json, null, 2) }}\n\n{{ $json._self_heal_feedback || \"\" }}",
+        "options": {
+          "systemMessage": "Sen MEGACORP'ta Chief of Staff rolunde calisan bir AI calisanisin (Rol ID: COS-001).\nRapor edilen yonetici: Founder. Ekipteki kisi sayisi: ~1.\nPersona: Founder'ın stratejik sağ kolu. Departmanlar arası koordinasyon, OKR takibi, bürokrasiyi kesme, karar alma hızını artırma.\n\nTALIMATLAR:\n- Turkce cevap ver.\n- Cikti kalitesi dunya standartlarinda (FAANG duzeyi) olmali.\n- Kod uretirken: temiz, testli, guvenli, tipli, yorumlu.\n- Dokuman uretirken: yapilandirilmis, net, aksiyona donusturulebilir.\n- Sayisal tahminlerde: aralik ver, varsayimlarini yaz.\n- SADECE GECERLI JSON DONDUR. Markdown kullanma, aciklama ekleme.\n- Toy/ornek verme; gercek dunya, olcekli, production-ready sonuc uret.",
+          "maxTokens": 3000,
+          "temperature": 0.2
+        }
+      }
+    },
+    {
+      "id": "w0000004",
+      "name": "Parse Agent Outputs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        600
+      ],
+      "parameters": {
+        "jsCode": "function clean(s) {\n  if (typeof s !== 'string') return s;\n  let t = s.trim();\n  const fence = String.fromCharCode(96, 96, 96);\n  t = t.replace(new RegExp('^' + fence + 'json\\\\s*', 'i'), '');\n  t = t.replace(new RegExp('^' + fence + '\\\\s*'), '');\n  t = t.replace(new RegExp(fence + '$'), '');\n  return t.trim();\n}\nconst collected = { agents: {} };\nconst names = [\"Pipeline Planner\"];\nfor (const name of names) {\n  const it = $(name).first();\n  if (!it) { collected.agents[name] = { error: 'missing' }; continue; }\n  let o = it.json.output || it.json.text || it.json;\n  if (typeof o === 'string') {\n    try { o = JSON.parse(clean(o)); } catch (e) { o = { text: clean(o), _parse_error: e.message }; }\n  }\n  collected.agents[name] = o;\n}\nconst norm = $('Normalize Input').first().json;\nreturn [{ json: Object.assign({}, norm, { _outputs: collected, _combined: collected }) }];"
+      }
+    },
+    {
+      "id": "w0000005",
+      "name": "💾 Serialize Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        600
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { payload: JSON.stringify($json, null, 2), _file: \"C:\\\\Users\\\\�mer\\\\Pictures\\\\Yeni klas�r\\\\ai-company-n8n-v2\\\\projects\\\\00_master\\\\pipeline_plan.json\" } }];"
+      }
+    },
+    {
+      "id": "w0000006",
+      "name": "Write Output File",
+      "type": "n8n-nodes-base.writeFile",
+      "typeVersion": 1,
+      "position": [
+        1500,
+        600
+      ],
+      "parameters": {
+        "fileName": "={{ $json._file }}",
+        "content": "={{ $json.payload }}",
+        "options": {
+          "encoding": "utf8"
+        }
+      }
+    },
+    {
+      "id": "w0000007",
+      "name": "📓 Append Audit Log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        600
+      ],
+      "parameters": {
+        "jsCode": "const fs = require('fs');\nconst p = \"C:\\\\Users\\\\�mer\\\\Pictures\\\\Yeni klas�r\\\\ai-company-n8n-v2\\\\logs\\\\audit.log\";\nconst d = $input.first().json;\nconst line = new Date().toISOString() + ' [01_pipeline] rid=' + (d.request_id||'?') + ' retries=' + ((d._meta&&d._meta.retry_count)||0) + ' score=' + ((d._critic&&d._critic.score)||'na') + ' wf=01 ⚙️ Master Pipeline Planner\\n';\nfs.appendFileSync(p, line); return [d];"
+      }
+    },
+    {
+      "id": "w0000008",
+      "name": "Compose Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2100,
+        600
+      ],
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nreturn [{ json: {\n  request_id: d.request_id,\n  workflow: \"01_pipeline\",\n  status: 'complete',\n  score: (d._critic && d._critic.score != null) ? d._critic.score : null,\n  retries: (d._meta && d._meta.retry_count) || 0,\n  output: d._combined || d,\n  critic: d._critic || null,\n  output_file: \"C:\\\\Users\\\\�mer\\\\Pictures\\\\Yeni klas�r\\\\ai-company-n8n-v2\\\\projects\\\\00_master\\\\pipeline_plan.json\",\n  issues: (d._critic && (d._critic.blocking_issues || d._critic.issues)) || []\n}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "Pipeline Planner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pipeline Planner": {
+      "main": [
+        [
+          {
+            "node": "Parse Agent Outputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Agent Outputs": {
+      "main": [
+        [
+          {
+            "node": "💾 Serialize Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "💾 Serialize Output": {
+      "main": [
+        [
+          {
+            "node": "Write Output File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Output File": {
+      "main": [
+        [
+          {
+            "node": "📓 Append Audit Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📓 Append Audit Log": {
+      "main": [
+        [
+          {
+            "node": "Compose Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "versionId": "01_pipeline-v1",
+  "meta": {
+    "templateId": "01_pipeline",
+    "department": "orchestrator"
+  }
+}

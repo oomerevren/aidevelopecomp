@@ -1,0 +1,36 @@
+{
+  "_comment": "Bu dosya n8n'de MCP (Model Context Protocol) sunucularını bağlamak için örnek konfigürasyondur. n8n v1.50+ MCP client desteği sunar. https://docs.n8n.io/ eklerinden AI/MCP bölümünü aktif edin.",
+  "mcpServers": {
+    "github": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-github"],
+      "env": { "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_XXX" }
+    },
+    "linear": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-linear"],
+      "env": { "LINEAR_API_KEY": "lin_api_XXX" }
+    },
+    "postgres": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres", "postgresql://user:pass@host:5432/db"]
+    },
+    "slack": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-slack"],
+      "env": { "SLACK_BOT_TOKEN": "xoxb-XXX", "SLACK_TEAM_ID": "T0000" }
+    },
+    "google-drive": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-gdrive"]
+    },
+    "browser-fetch": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-puppeteer"]
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/home/user/ai-company-workspace"]
+    }
+  }
+}

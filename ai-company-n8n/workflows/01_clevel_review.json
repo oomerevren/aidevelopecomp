@@ -1,0 +1,97 @@
+{
+  "name": "01 🏛️ C-Level Review (CEO / CTO / CPO / CFO Onay Zinciri)",
+  "nodes": [
+    {
+      "parameters": {
+        "inputFields": {
+          "values": [
+            { "name": "request_id", "type": "string" },
+            { "name": "title", "type": "string" },
+            { "name": "request_type", "type": "string" },
+            { "name": "impact", "type": "string" },
+            { "name": "urgency", "type": "string" },
+            { "name": "problem_statement", "type": "string" },
+            { "name": "goal_statement", "type": "string" },
+            { "name": "departments_involved", "type": "string" },
+            { "name": "estimated_squads", "type": "number" },
+            { "name": "initial_constraints", "type": "string" },
+            { "name": "raw_founder_message", "type": "string" }
+          ]
+        }
+      },
+      "id": "b1000000-0000-4000-8000-000000000001",
+      "name": "Start (Manual Trigger)",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 300]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sen şirketin CEO'susun. Aşağıdaki kurucu talebini stratejik olarak değerlendir. ÇIKTI SADECE JSON:\n\nTALEP BAŞLIĞI: {{ $json.title }}\nTALEP TÜRÜ: {{ $json.request_type }}\nETKİ: {{ $json.impact }}\nACİLİYET: {{ $json.urgency }}\nPROBLEM: {{ $json.problem_statement }}\nHEDEF: {{ $json.goal_statement }}\nKISITLAR: {{ $json.initial_constraints }}\n\n{\n  \"role\": \"CEO\",\n  \"decision\": \"APPROVED | REJECTED | REVISION_REQUESTED\",\n  \"summary\": \"Stratejik bakış açısı özeti (2-3 cümle)\",\n  \"vision_alignment\": \"Bu vizyonumuzla nasıl örtüşüyor? (0-10 + neden)\",\n  \"key_risks\": [\"risk1\", \"risk2\"],\n  \"next_steps_directive\": \"C-Level arkadaşlarıma direktifim: ...\",\n  \"revisions_if_any\": [\"revize1\"],\n  \"rejection_reasons_if_any\": []\n}",
+        "options": { "systemMessage": "Sen şirketin CEO yapay zekâ ajanısın. Türkçe, net, stratejik, kararlı. Sadece JSON döndür.", "temperature": 0.2, "maxTokens": 1000 }
+      },
+      "id": "b1000000-0000-4000-8000-000000000002",
+      "name": "CEO Review",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [280, 180]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sen CTO'sun. Aşağıdaki talebin teknik değerlendirmesini yap.\n\nTALEP: {{ JSON.stringify($('Start (Manual Trigger)').first().json, null, 2) }}\n\nCEO İLK GÖRÜŞÜ: {{ $json.output || JSON.stringify($json) }}\n\nSADECE JSON:\n{\n  \"role\": \"CTO\",\n  \"decision\": \"APPROVED | REJECTED | REVISION_REQUESTED\",\n  \"technical_summary\": \"Teknik özet\",\n  \"feasibility_score\": 0-10,\n  \"estimated_effort_person_weeks\": 0,\n  \"tech_stack_impact\": [\"etki1\"],\n  \"architecture_concerns\": [\"endişe1\"],\n  \"infrastructure_needs\": [\"ihtiyaç1\"],\n  \"revisions_if_any\": [],\n  \"rejection_reasons_if_any\": []\n}",
+        "options": { "systemMessage": "Sen CTO yapay zekâ ajanısın. Türkçe, teknik, gerçekçi. Sadece JSON döndür.", "temperature": 0.1, "maxTokens": 1200 }
+      },
+      "id": "b1000000-0000-4000-8000-000000000003",
+      "name": "CTO Review",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [560, 180]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sen CPO'sun. Ürün ve kullanıcı açısından değerlendir.\n\nTALEP: {{ JSON.stringify($('Start (Manual Trigger)').first().json, null, 2) }}\n\nCEO: {{ JSON.stringify($('CEO Review').first().json, null, 2) }}\nSADECE JSON:\n{\n  \"role\": \"CPO\",\n  \"decision\": \"APPROVED | REJECTED | REVISION_REQUESTED\",\n  \"product_summary\": \"Ürün özeti\",\n  \"user_value_score\": 0-10,\n  \"roadmap_fit\": \"mevcut roadmap ile uyumu\",\n  \"target_user_segment\": \"kullanıcı segmenti\",\n  \"dependencies\": [\"bağımlılık1\"],\n  \"ux_risks\": [\"risk1\"],\n  \"revisions_if_any\": [],\n  \"rejection_reasons_if_any\": []\n}",
+        "options": { "systemMessage": "Sen CPO yapay zekâ ajanısın. Türkçe, kullanıcı odaklı. Sadece JSON döndür.", "temperature": 0.3, "maxTokens": 1000 }
+      },
+      "id": "b1000000-0000-4000-8000-000000000004",
+      "name": "CPO Review",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [840, 180]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sen CFO/COO'sun. Bütçe ve operasyon açısından değerlendir.\n\nTALEP: {{ JSON.stringify($('Start (Manual Trigger)').first().json, null, 2) }}\n\nCTO efor tahmini: {{ JSON.stringify($('CTO Review').first().json, null, 2) }}\nSADECE JSON:\n{\n  \"role\": \"CFO/COO\",\n  \"decision\": \"APPROVED | REJECTED | REVISION_REQUESTED\",\n  \"financial_summary\": \"Bütçe özeti\",\n  \"estimated_budget_usd\": 0,\n  \"roi_projection\": \"YG tahmini\",\n  \"legal_compliance_risks\": [\"risk1\"],\n  \"operational_impact\": \"Operasyonel etki\",\n  \"headcount_needs\": 0,\n  \"revisions_if_any\": [],\n  \"rejection_reasons_if_any\": []\n}",
+        "options": { "systemMessage": "Sen CFO/COO yapay zekâ ajanısın. Türkçe, rakamsal, gerçekçi. Sadece JSON döndür.", "temperature": 0.1, "maxTokens": 1000 }
+      },
+      "id": "b1000000-0000-4000-8000-000000000005",
+      "name": "CFO/COO Review",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [1120, 180]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Tüm C-Level çıktılarını parse et + konsensüs kararı oluştur\nfunction parse(item) {\n  if (!item) return {};\n  let o = item.json || item;\n  if (typeof o.output === 'string') {\n    let s = o.output.replace(/^```json\\s*/i, '').replace(/^```\\s*/, '').replace(/```$/, '').trim();\n    try { o = JSON.parse(s); } catch(e) { o = { parse_error: e.message, raw: s }; }\n  }\n  return o;\n}\nconst ceo = parse($('CEO Review').first());\nconst cto = parse($('CTO Review').first());\nconst cpo = parse($('CPO Review').first());\nconst cfo = parse($('CFO/COO Review').first());\n\nconst decisions = [ceo.decision, cto.decision, cpo.decision, cfo.decision];\nlet final = 'APPROVED';\nif (decisions.includes('REJECTED')) final = 'REJECTED';\nelse if (decisions.includes('REVISION_REQUESTED')) final = 'REVISION_REQUESTED';\n\nconst rejection = [...(ceo.rejection_reasons_if_any||[]), ...(cto.rejection_reasons_if_any||[]), ...(cpo.rejection_reasons_if_any||[]), ...(cfo.rejection_reasons_if_any||[])];\nconst revisions = [...(ceo.revisions_if_any||[]), ...(cto.revisions_if_any||[]), ...(cpo.revisions_if_any||[]), ...(cfo.revisions_if_any||[])];\n\nconst brief = $('Start (Manual Trigger)').first().json;\nreturn [{\n  json: {\n    request_id: brief.request_id,\n    title: brief.title,\n    clevel: {\n      final_decision: final,\n      summary: `${ceo.summary || ''} | ${cto.technical_summary || ''} | ${cpo.product_summary || ''} | ${cfo.financial_summary || ''}`,\n      rejection_reasons: rejection,\n      revisions,\n      approved_budget_usd: cfo.estimated_budget_usd || 0,\n      approved_person_weeks: cto.estimated_effort_person_weeks || 0,\n      scores: {\n        vision: ceo.vision_alignment,\n        technical_feasibility: cto.feasibility_score,\n        user_value: cpo.user_value_score\n      },\n      ceo, cto, cpo, cfo\n    }\n  }\n}];"
+      },
+      "id": "b1000000-0000-4000-8000-000000000010",
+      "name": "C-Level Konsensüs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1400, 300]
+    }
+  ],
+  "connections": {
+    "Start (Manual Trigger)": { "main": [
+      [{ "node": "CEO Review", "type": "main", "index": 0 }]
+    ]},
+    "CEO Review": { "main": [[{ "node": "CTO Review", "type": "main", "index": 0 }]] },
+    "CTO Review": { "main": [[{ "node": "CPO Review", "type": "main", "index": 0 }]] },
+    "CPO Review": { "main": [[{ "node": "CFO/COO Review", "type": "main", "index": 0 }]] },
+    "CFO/COO Review": { "main": [[{ "node": "C-Level Konsensüs", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

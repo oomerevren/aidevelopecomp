@@ -1,0 +1,171 @@
+{
+  "name": "03 💻 Engineering (VP Eng, EM, Architect, BE/FE/Mobile, Devs, Data Eng)",
+  "nodes": [
+    {
+      "parameters": { "inputFields": { "values": [
+        { "name": "request_id", "type": "string" },
+        { "name": "brief", "type": "string" },
+        { "name": "product_design", "type": "string" }
+      ]}},
+      "id": "b3000000-0000-4000-8000-000000000001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "let b=$input.first().json.brief, pd=$input.first().json.product_design;\nif (typeof b==='string') try{b=JSON.parse(b)}catch(e){}\nif (typeof pd==='string') try{pd=JSON.parse(pd)}catch(e){}\n// product_design bazen üstteki workflow zincirinden obje olarak gelebilir\nif (pd && pd.product_design) pd = pd.product_design;\nreturn [{json:{request_id:$input.first().json.request_id,brief:b||{},product_design:pd||{}}}];"
+      },
+      "id": "b3000000-0000-4000-8000-000000000002",
+      "name": "Normalize Inputs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [260, 300]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sen VP of Engineering'sin. Sprint plan, DoD, kalite standardı belirle.\n\nPRD: {{ JSON.stringify($json.product_design.pm || {}, null, 2) }}\n\nJSON:\n{\n  \"role\": \"VP Engineering\",\n  \"sprint_length_weeks\": 2,\n  \"definition_of_done\": [\"kod review edildi\", \"%80 test coverage\", \"staging'de QA'dan geçti\", \"monitoring hazır\", \"dokümantasyon tamam\"],\n  \"team_allocation\": { \"squads\": [\"...\"], \"capacity_note\": \"...\" },\n  \"tech_debt_impact\": \"...\",\n  \"risk_register\": [\"risk1\"],\n  \"release_strategy\": \"canary | blue_green | feature_flag\",\n  \"quality_gates\": [\"lint\", \"unit\", \"integration\", \"e2e smoke\", \"security scan\"]\n}",
+        "options": { "systemMessage": "Disiplinli, teslimat odaklı. Sadece JSON döndür.", "temperature": 0.1, "maxTokens": 900 }
+      },
+      "id": "b3000000-0000-4000-8000-000000000003",
+      "name": "VP Engineering - Sprint Plan",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [540, 180]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sen Software Architect'sın. Sistemi tasarla.\n\nPRD: {{ JSON.stringify($('Normalize Inputs').first().json.product_design.pm || {}, null, 2) }}\n\nTasarım: {{ JSON.stringify($('Normalize Inputs').first().json.product_design.design || {}, null, 2) }}\n\nJSON:\n{\n  \"role\": \"Software Architect\",\n  \"system_architecture\": {\n    \"diagram_description\": \"Servisler arası akış...\",\n    \"services\": [\"api-gateway\", \"feature-service\", \"ai-orchestrator\", \"...\"],\n    \"communication\": \"REST + async events via Kafka\"\n  },\n  \"data_model\": [\n    { \"table\": \"summaries\", \"fields\": [\"id uuid pk\", \"user_id uuid fk\", \"source_type text\", \"source_id uuid\", \"content text\", \"model_version text\", \"created_at timestamptz\"], \"indexes\": [\"user_id\", \"created_at desc\"] }\n  ],\n  \"api_contract\": [\n    { \"method\": \"POST\", \"path\": \"/api/v1/summaries\", \"request\": \"{source_type, source_id, options?}\", \"response\": \"{summary_id, status}\", \"auth\": \"bearer\" }\n  ],\n  \"scale_strategy\": {\n    \"caching\": \"Redis ile sonuç cache 1 saat\",\n    \"queues\": \"BullMQ ile AI istekleri kuyrukla\",\n    \"rate_limit\": \"user başına 10/dk\"\n  },\n  \"resilience\": {\n    \"retry\": \"exponential backoff 3 deneme\",\n    \"circuit_breaker\": \"%50 hata > 30s -> open\",\n    \"fallback\": \"eski özeti döndür\"\n  }\n}",
+        "options": { "systemMessage": "Mimar. Ölçeklenebilir, temiz. Sadece JSON döndür. Kod örnekleri de mimari diyagram içinde metinsel olabilir.", "temperature": 0.1, "maxTokens": 2500 }
+      },
+      "id": "b3000000-0000-4000-8000-000000000004",
+      "name": "Software Architect - Sistem Tasarımı",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [540, 420]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sen Engineering Manager'sın. Görevleri dev'lere dağıt ve sprint board'u hazırla.\n\nPRD: {{ JSON.stringify($('Normalize Inputs').first().json.product_design.pm || {}, null, 2) }}\nMimari: {{ $json.output || JSON.stringify($json) }}\nVP: {{ JSON.stringify($('VP Engineering - Sprint Plan').first().json, null, 2) }}\n\nJSON:\n{\n  \"role\": \"Engineering Manager\",\n  \"sprint_goal\": \"...\",\n  \"task_breakdown\": [\n    { \"task_id\": \"BE-01\", \"assignee_role\": \"Senior Backend\", \"title\": \"...\", \"story_points\": 5, \"dependencies\": [] },\n    { \"task_id\": \"BE-02\", \"assignee_role\": \"Mid Backend\", \"title\": \"...\", \"story_points\": 3, \"dependencies\": [\"BE-01\"] },\n    { \"task_id\": \"FE-01\", \"assignee_role\": \"Senior Frontend\", \"title\": \"...\", \"story_points\": 5, \"dependencies\": [] },\n    { \"task_id\": \"FE-02\", \"assignee_role\": \"Mid Frontend\", \"title\": \"...\", \"story_points\": 3, \"dependencies\": [\"FE-01\"] },\n    { \"task_id\": \"MOB-01\", \"assignee_role\": \"Mobile Dev\", \"title\": \"...\", \"story_points\": 5, \"dependencies\": [\"BE-01\"] }\n  ],\n  \"blockers_anticipated\": [\"...\"],\n  \"mentorship_notes\": [\"Junior'lara pair programming planla\"]\n}",
+        "options": { "systemMessage": "Organizatör, koç. Sadece JSON döndür.", "temperature": 0.2, "maxTokens": 1500 }
+      },
+      "id": "b3000000-0000-4000-8000-000000000005",
+      "name": "Engineering Manager - Task Dağılımı",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [840, 300]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sen Senior Backend Developer'sın. TypeScript/Node.js, PostgreSQL, Redis ile gerçek, production-ready kod yaz.\n\nMimari: {{ JSON.stringify($('Software Architect - Sistem Tasarımı').first().json, null, 2) }}\nTask list: {{ JSON.stringify($('Engineering Manager - Task Dağılımı').first().json, null, 2) }}\n\nÇIKTI: Çalıştırılabilir kod + testler (Markdown kod blokları halinde, dosya yolu belirterek). En kritik backend servisini yaz. DTO'yu Zod ile doğrula, servis katmanını, repository katmanını, controller'ı ve unit testleri ver. PR açıklaması da ekle.\n\nJSON ile sarmala:\n{\n  \"role\": \"Senior Backend\",\n  \"files\": [\n    { \"path\": \"src/features/summaries/summary.service.ts\", \"language\": \"typescript\", \"content\": \"...kod...\" },\n    { \"path\": \"src/features/summaries/summary.dto.ts\", \"language\": \"typescript\", \"content\": \"...\" },\n    { \"path\": \"src/features/summaries/summary.controller.ts\", \"language\": \"typescript\", \"content\": \"...\" },\n    { \"path\": \"src/features/summaries/__tests__/summary.service.test.ts\", \"language\": \"typescript\", \"content\": \"...\" }\n  ],\n  \"pr_description\": \"## Ne?\\n## Neden?\\n## Nasıl?\\n## Test?\",\n  \"mentor_comments_to_juniors\": [\"tavsiye1\"]\n}",
+        "options": { "systemMessage": "Tecrübeli backend. Gerçek, kaliteli TypeScript kodu üret. Sadece JSON döndür.", "temperature": 0.1, "maxTokens": 3500 }
+      },
+      "id": "b3000000-0000-4000-8000-000000000006",
+      "name": "Senior Backend - Kodlama",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [1140, 120]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sen Mid/Junior Backend ekibisin. Senior'un çizdiği mimariye göre kalan CRUD/helper/dto/test görevlerini tamamla.\n\nSenior kodu: {{ JSON.stringify($('Senior Backend - Kodlama').first().json, null, 2) }}\n\nJSON çıktı: { \"role\":\"Mid+Junior Backend\", \"files\": [...], \"notes\": \"...\" }",
+        "options": { "systemMessage": "Öğrenmeye hevesli, temiz kod. Sadece JSON döndür.", "temperature": 0.2, "maxTokens": 2000 }
+      },
+      "id": "b3000000-0000-4000-8000-000000000007",
+      "name": "Mid/Junior Backend - Destek Kod",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [1440, 120]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sen Senior Frontend Developer'sın. React 18 + TypeScript + TanStack Query + Tailwind + shadcn/ui ile SPA inşa et.\n\nTasarım spec: {{ JSON.stringify($('Normalize Inputs').first().json.product_design.design || {}, null, 2) }}\nAPI contract: {{ JSON.stringify($('Software Architect - Sistem Tasarımı').first().json, null, 2) }}\n\nJSON: {\n  \"role\": \"Senior Frontend\",\n  \"component_architecture\": [\"pages/Summaries\", \"components/SummaryCard\", \"hooks/useSummary\", ...],\n  \"files\": [\n    { \"path\": \"src/features/summaries/hooks/useSummary.ts\", \"language\": \"tsx\", \"content\": \"...\" },\n    { \"path\": \"src/features/summaries/components/SummaryPanel.tsx\", \"language\": \"tsx\", \"content\": \"...\" }\n  ],\n  \"state_management\": \"TanStack Query + local zustand\",\n  \"performance_budget\": { \"js_bundle_kb\": 150, \"lcp_ms\": 2200 },\n  \"a11y_checks\": [\"aria-label\", \"focus trap\", ...]\n}",
+        "options": { "systemMessage": "Frontend uzmanı, modern React. Sadece JSON döndür.", "temperature": 0.2, "maxTokens": 3500 }
+      },
+      "id": "b3000000-0000-4000-8000-000000000008",
+      "name": "Senior Frontend - Kodlama",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [1140, 420]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sen Mid/Junior Frontend ekibisin. Figma tasarımını piksel-perfect ekrana dök.\n\nSenior FE yapı: {{ JSON.stringify($('Senior Frontend - Kodlama').first().json, null, 2) }}\n\nJSON: { \"role\": \"Mid+Junior Frontend\", \"files\": [{\"path\":\"src/features/summaries/components/SummaryCard.tsx\",\"language\":\"tsx\",\"content\":\"...\"}], \"responsive_notes\": \"...\" }",
+        "options": { "systemMessage": "Piksel hassasiyetinde çalışan FE dev. Sadece JSON döndür.", "temperature": 0.3, "maxTokens": 2000 }
+      },
+      "id": "b3000000-0000-4000-8000-000000000009",
+      "name": "Mid/Junior Frontend - Ekran Kod",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [1440, 420]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sen Mobile Developersın (React Native). Bu özelliğin iOS+Android mobil ekran ve servis kodunu yaz.\n\nAPI contract: {{ JSON.stringify($('Software Architect - Sistem Tasarımı').first().json, null, 2) }}\n\nJSON: { \"role\":\"Mobile Dev\", \"platforms\":[\"iOS\",\"Android\"], \"files\":[{\"path\":\"src/features/summaries/SummaryScreen.tsx\",\"language\":\"tsx\",\"content\":\"...\"}], \"platform_notes\": {\"ios\":\"Info.plist izinleri\",\"android\":\"AndroidManifest\"}, \"offline_behavior\":\"cache + queue\" }",
+        "options": { "systemMessage": "Native deneyim hassasiyeti. Sadece JSON döndür.", "temperature": 0.2, "maxTokens": 2000 }
+      },
+      "id": "b3000000-0000-4000-8000-000000000010",
+      "name": "Mobile Dev - Kod",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [1140, 700]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sen Data Engineer'sın. Tracking planı ve ETL şeması oluştur.\n\nMimari + PRD: {{ JSON.stringify($('Software Architect - Sistem Tasarımı').first().json, null, 2) }}\n\nJSON: { \"role\":\"Data Engineer\", \"events\": [{\"name\":\"summary_generated\",\"properties\":{\"model_version\":\"string\",\"latency_ms\":\"number\"}}], \"schema_migration_sql\":\"CREATE TABLE ...\", \"etl_pipeline\":\"dbt model + Airflow DAG\", \"data_quality_checks\":[\"not null user_id\",\"latency < 30s\"] }",
+        "options": { "systemMessage": "Veri odaklı, şema titizliği. Sadece JSON döndür.", "temperature": 0.1, "maxTokens": 1500 }
+      },
+      "id": "b3000000-0000-4000-8000-000000000011",
+      "name": "Data Engineer - Tracking & ETL",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [1440, 700]
+    },
+    {
+      "parameters": {
+        "jsCode": "function p(item){let o=item.json||item;if(typeof o.output==='string'){let s=o.output.replace(/^```json\\s*/i,'').replace(/^```\\s*/,'').replace(/```$/,'').trim();try{o=JSON.parse(s)}catch(e){o={parse_error:e.message,raw:s}}} return o;}\nconst vpe=p($('VP Engineering - Sprint Plan').first());\nconst arch=p($('Software Architect - Sistem Tasarımı').first());\nconst em=p($('Engineering Manager - Task Dağılımı').first());\nconst sbe=p($('Senior Backend - Kodlama').first());\nconst mbe=p($('Mid/Junior Backend - Destek Kod').first());\nconst sfe=p($('Senior Frontend - Kodlama').first());\nconst mfe=p($('Mid/Junior Frontend - Ekran Kod').first());\nconst mob=p($('Mobile Dev - Kod').first());\nconst de=p($('Data Engineer - Tracking & ETL').first());\nreturn [{json:{request_id:$('Normalize Inputs').first().json.request_id,engineering:{vpe,architect:arch,em,senior_backend:sbe,mid_jr_backend:mbe,senior_frontend:sfe,mid_jr_frontend:mfe,mobile:mob,data_engineer:de},status:'build_complete'}}];"
+      },
+      "id": "b3000000-0000-4000-8000-000000000020",
+      "name": "Engineering Build Birleştir",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1740, 420]
+    }
+  ],
+  "connections": {
+    "Start": { "main": [[{ "node": "Normalize Inputs", "type": "main", "index": 0 }]] },
+    "Normalize Inputs": { "main": [[
+      { "node": "VP Engineering - Sprint Plan", "type": "main", "index": 0 },
+      { "node": "Software Architect - Sistem Tasarımı", "type": "main", "index": 0 }
+    ]]},
+    "VP Engineering - Sprint Plan": { "main": [[{ "node": "Engineering Manager - Task Dağılımı", "type": "main", "index": 0 }]] },
+    "Software Architect - Sistem Tasarımı": { "main": [[
+      { "node": "Engineering Manager - Task Dağılımı", "type": "main", "index": 0 },
+      { "node": "Senior Backend - Kodlama", "type": "main", "index": 0 },
+      { "node": "Senior Frontend - Kodlama", "type": "main", "index": 0 },
+      { "node": "Mobile Dev - Kod", "type": "main", "index": 0 }
+    ]]},
+    "Engineering Manager - Task Dağılımı": { "main": [[
+      { "node": "Senior Backend - Kodlama", "type": "main", "index": 0 },
+      { "node": "Senior Frontend - Kodlama", "type": "main", "index": 0 },
+      { "node": "Data Engineer - Tracking & ETL", "type": "main", "index": 0 }
+    ]]},
+    "Senior Backend - Kodlama": { "main": [[{ "node": "Mid/Junior Backend - Destek Kod", "type": "main", "index": 0 }]] },
+    "Senior Frontend - Kodlama": { "main": [[{ "node": "Mid/Junior Frontend - Ekran Kod", "type": "main", "index": 0 }]] },
+    "Mid/Junior Backend - Destek Kod": { "main": [[{ "node": "Engineering Build Birleştir", "type": "main", "index": 0 }]] },
+    "Mid/Junior Frontend - Ekran Kod": { "main": [[{ "node": "Engineering Build Birleştir", "type": "main", "index": 0 }]] },
+    "Mobile Dev - Kod": { "main": [[{ "node": "Engineering Build Birleştir", "type": "main", "index": 0 }]] },
+    "Data Engineer - Tracking & ETL": { "main": [[{ "node": "Engineering Build Birleştir", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

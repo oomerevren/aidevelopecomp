@@ -1,0 +1,10 @@
+{"ts":"2026-07-16T10:24:07.562Z","level":"info","msg":"MEGACORP-AI OS Express gateway listening on http://127.0.0.1:5680 -> Python engine http://127.0.0.1:5679"}
+{"ts":"2026-07-16T10:24:10.487Z","level":"info","msg":"request","traceId":"0bf90b5d-3bc0-4075-a959-d3dd26bc17bd","method":"GET","path":"/api/health/gateway","status":200,"ms":4}
+{"ts":"2026-07-16T10:24:16.603Z","level":"info","msg":"request","traceId":"d0b9a514-8c83-4c69-95e7-34d521041f62","method":"GET","path":"/api/nonexistent","status":404,"ms":2}
+{"ts":"2026-07-16T10:24:16.689Z","level":"info","msg":"request","traceId":"966ac621-bbc7-44b9-b187-5755461d08f3","method":"POST","path":"/api/founder","status":400,"ms":60}
+{"ts":"2026-07-16T10:24:16.703Z","level":"info","msg":"request","traceId":"7592e501-1287-4e30-913a-c93d5ecdf8a2","method":"GET","path":"/api/health","status":200,"ms":5}
+{"ts":"2026-07-16T10:24:16.712Z","level":"info","msg":"request","traceId":"f4fbc063-dcae-4a6a-9c44-e25f60dd828c","method":"GET","path":"/api/health/gateway","status":200,"ms":0}
+{"ts":"2026-07-16T10:25:19.938Z","level":"info","msg":"request","traceId":"03cfa68a-032d-41d1-a7cc-c7a8f783ea6e","method":"POST","path":"/api/founder","status":202,"ms":13}
+":0}
+{"ts":"2026-07-16T10:25:19.938Z","level":"info","msg":"request","traceId":"03cfa68a-032d-41d1-a7cc-c7a8f783ea6e","method":"POST","path":"/api/founder","status":202,"ms":13}
+{"ts":"2026-07-16T10:27:32.175Z","level":"error","msg":"uncaughtException","message":"listen EADDRINUSE: address already in use 127.0.0.1:5680","stack":"Error: listen EADDRINUSE: address already in use 127.0.0.1:5680\n    at Server.setupListenHandle [as _listen2] (node:net:1908:16)\n    at listenInCluster (node:net:1965:12)\n    at doListen (node:net:2139:7)\n    at process.processTicksAndRejections (node:internal/process/task_queues:83:21)"}

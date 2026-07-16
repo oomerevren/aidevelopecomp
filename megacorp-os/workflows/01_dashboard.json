@@ -1,0 +1,169 @@
+{
+  "name": "\ud83d\udcca MEGACORP Dashboard Monitor",
+  "nodes": [
+    {
+      "id": "baef4660d109",
+      "name": "Every 30s",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 30
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "6598f3e6e3eb",
+      "name": "Poll Projects",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        200
+      ],
+      "parameters": {
+        "url": "http://127.0.0.1:5679/api/projects",
+        "method": "GET",
+        "options": {}
+      }
+    },
+    {
+      "id": "c89917343cc9",
+      "name": "Poll Events",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        400
+      ],
+      "parameters": {
+        "url": "http://127.0.0.1:5679/api/events?limit=20",
+        "method": "GET"
+      }
+    },
+    {
+      "id": "4bd71a26d394",
+      "name": "Model Usage",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        600
+      ],
+      "parameters": {
+        "url": "http://127.0.0.1:5679/api/models/usage",
+        "method": "GET"
+      }
+    },
+    {
+      "id": "4cfdfe5751fb",
+      "name": "Combine",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.4,
+      "position": [
+        560,
+        400
+      ],
+      "parameters": {
+        "mode": "append",
+        "combineBy": "all"
+      }
+    },
+    {
+      "id": "e31a142fbf98",
+      "name": "Append to dashboard log",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        840,
+        400
+      ],
+      "parameters": {
+        "command": "cat >> /home/user/megacorp-os/logs/dashboard.log << 'EOF'\n{{ new Date().toISOString() }}\nProjects: {{ JSON.stringify($json) }}\nEOF",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Every 30s": {
+      "main": [
+        [
+          {
+            "node": "Poll Projects",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Poll Events",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Model Usage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Projects": {
+      "main": [
+        [
+          {
+            "node": "Combine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Events": {
+      "main": [
+        [
+          {
+            "node": "Combine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Model Usage": {
+      "main": [
+        [
+          {
+            "node": "Combine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine": {
+      "main": [
+        [
+          {
+            "node": "Append to dashboard log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "versionId": "dashboard-v1"
+}

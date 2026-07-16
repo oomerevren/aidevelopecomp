@@ -1,0 +1,33 @@
+{
+  "name": "08 👥 HR & Ops (HR Director, Recruiter, Office Manager)",
+  "nodes": [
+    { "parameters": { "inputFields": { "values": [{"name":"request_id","type":"string"},{"name":"project","type":"string"}]}}, "id":"b8-1","name":"Start","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[0,300]},
+    { "parameters": { "jsCode": "let l=$input.first().json.project; if(typeof l==='string')try{l=JSON.parse(l)}catch(e){} return [{json:{...$input.first().json,project:l||{}}}];" }, "id":"b8-2","name":"Normalize","type":"n8n-nodes-base.code","typeVersion":2,"position":[250,300]},
+    { "parameters": {
+        "promptType":"define",
+        "text":"Sen HR Director'sın. Bu projenin ekip üzerindeki etkisini değerlendir.\n\nProje: {{ JSON.stringify($json.project, null, 2) }}\n\nJSON: { \"role\":\"HR Director\", \"workload_impact\": \"düşük|orta|yüksek\", \"training_needs\": [\"eğitim1\"], \"internal_communications_plan\": [\"all-hands duyurusu\",\"slack kanalı\"], \"team_morale_actions\": [\"launch kutlaması\"], \"performance_review_notes\": [\"bu projede öne çıkanlar 360 değerlendirmeye alınsın\"] }",
+        "options":{"systemMessage":"İnsan odaklı, kültür koruyucu. Sadece JSON.","temperature":0.3,"maxTokens":1000}
+      }, "id":"b8-3","name":"HR Director - Kültür & Ekip","type":"@n8n/n8n-nodes-langchain.agent","typeVersion":1.7,"position":[500,180]},
+    { "parameters": {
+        "promptType":"define",
+        "text":"Sen Talent Acquisition Specialist'sin (Recruiter). Bu proje için ek yetenek gerekiyorsa işe alım planı hazırla.\n\nProje: {{ JSON.stringify($('Normalize').first().json.project, null, 2) }}\n\nJSON: { \"role\":\"Recruiter\", \"hiring_needed\": true/false, \"open_roles\": [ {\"title\":\"Senior AI/ML Engineer\",\"jd\":\"...\",\"level\":\"senior\",\"team\":\"AI Squad\",\"salary_band_usd\":\"120k-160k\",\"must_have\":[\"Python\",\"LLM integrations\"],\"nice_to_have\":[\"RAG\",\"LangChain\"]} ], \"sourcing_channels\": [\"LinkedIn\",\"GitHub\",\"referral\"], \"interview_pipeline\": [{\"stage\":\"recruiter screen\",\"duration\":\"30dk\"},{\"stage\":\"hiring manager\",\"duration\":\"45dk\"},{\"stage\":\"technical\",\"duration\":\"2sa\"},{\"stage\":\"team fit\",\"duration\":\"30dk\"}], \"time_to_hire_target_days\": 30 }",
+        "options":{"systemMessage":"Kaynak bulma yeteneği yüksek. Sadece JSON.","temperature":0.3,"maxTokens":1800}
+      }, "id":"b8-4","name":"Recruiter - İşe Alım","type":"@n8n/n8n-nodes-langchain.agent","typeVersion":1.7,"position":[500,360]},
+    { "parameters": {
+        "promptType":"define",
+        "text":"Sen Office/Admin Manager'sın. Lansman ve operasyonu düzenle.\n\nProje: {{ JSON.stringify($('Normalize').first().json.project, null, 2) }}\n\nJSON: { \"role\":\"Office Manager\", \"launch_celebration_plan\": {\"type\":\"sanal + ofis kutlaması\",\"budget_usd\":500,\"items\":[\"pizza\",\"içecek\",\"swag\"]}, \"equipment_needs\": [\"yeni AI GPU sunucu? hayır\"], \"invoice_tracking\": [\"OpenAI API faturalarını takip et\"], \"operational_tasks\": [\"lansman günü ofiste ekstra destek ayarla\",\"güvenlik kartları/erişimler\"] }",
+        "options":{"systemMessage":"Detaycı, düzenli. Sadece JSON.","temperature":0.3,"maxTokens":1000}
+      }, "id":"b8-5","name":"Office Manager - Operasyon","type":"@n8n/n8n-nodes-langchain.agent","typeVersion":1.7,"position":[500,540]},
+    { "parameters": {
+        "jsCode": "function p(i){let o=i.json||i; if(typeof o.output==='string'){let s=o.output.replace(/^```json\\s*/i,'').replace(/^```\\s*/,'').replace(/```$/,'').trim();try{o=JSON.parse(s)}catch(e){o={parse_error:e.message,raw:s}}} return o;}\nreturn [{json:{request_id:$('Normalize').first().json.request_id,hr_ops:{hr_director:p($('HR Director - Kültür & Ekip').first()),recruiter:p($('Recruiter - İşe Alım').first()),office_manager:p($('Office Manager - Operasyon').first())},status:'ops_ready'}}];"
+      }, "id":"b8-6","name":"HR/Ops Birleştir","type":"n8n-nodes-base.code","typeVersion":2,"position":[820,360]}
+  ],
+  "connections": {
+    "Start":{"main":[[{"node":"Normalize","type":"main","index":0}]]},
+    "Normalize":{"main":[[{"node":"HR Director - Kültür & Ekip","type":"main","index":0},{"node":"Recruiter - İşe Alım","type":"main","index":0},{"node":"Office Manager - Operasyon","type":"main","index":0}]]},
+    "HR Director - Kültür & Ekip":{"main":[[{"node":"HR/Ops Birleştir","type":"main","index":0}]]},
+    "Recruiter - İşe Alım":{"main":[[{"node":"HR/Ops Birleştir","type":"main","index":0}]]},
+    "Office Manager - Operasyon":{"main":[[{"node":"HR/Ops Birleştir","type":"main","index":0}]]}
+  },
+  "settings":{"executionOrder":"v1"}
+}

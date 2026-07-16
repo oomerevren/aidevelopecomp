@@ -1,0 +1,53 @@
+{
+  "name": "05 \ud83e\ude7a Health",
+  "nodes": [
+    {
+      "id": "f1d3bdfe7fe1",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "d2bdb9ea3688",
+      "name": "Call OS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        200
+      ],
+      "parameters": {
+        "url": "http://127.0.0.1:5679/api/health",
+        "method": "GET",
+        "sendBody": true,
+        "jsonParameters": true,
+        "bodyParametersJson": "{}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Call OS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "versionId": "05-\ud83e\ude7a-Health-v1"
+}

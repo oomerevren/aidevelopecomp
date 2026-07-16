@@ -1,0 +1,5 @@
+{
+  "message": "Uygulamaya AI destekli otomatik özetleme özelliği eklemek istiyorum. Kullanıcı herhangi bir metin seçip 'Özetle' butonuna bastığında, birkaç saniye içinde hem kısa hem detaylı iki versiyon halinde özet görmeli. Bireysel kullanıcılar için ücretsiz günde 3 hak, Pro kullanıcılar için sınırsız olsun. Önce web sonra mobil için gelsin. Lansman 3 hafta içinde olsun.",
+  "context": "yeni ürün özelliği",
+  "priority": "high"
+}

@@ -1,0 +1,466 @@
+{
+  "name": "11 💰 Yatırım/Kaynak Onayı",
+  "nodes": [
+    {
+      "id": "w0000001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        600
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "w0000002",
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        600
+      ],
+      "parameters": {
+        "jsCode": "let input = $input.first().json || {};\nif (typeof input.body === 'string') {\n  try { input = Object.assign({}, input, JSON.parse(input.body)); } catch (e) {}\n}\nconst rid = input.request_id || ('req_' + $random.uuid().slice(0,8));\nreturn [{ json: Object.assign({}, input, {\n  request_id: rid,\n  _meta: {\n    workflow_id: '11_investment',\n    workflow_name: '11 💰 Yatırım/Kaynak Onayı',\n    started_at: new Date().toISOString(),\n    retry_count: 0\n  }\n})}];"
+      }
+    },
+    {
+      "id": "w0000003",
+      "name": "CFO Değerlendirmesi",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        600,
+        600
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Gelen brief icin departman gorusunu JSON olarak yaz: { \"role\":\"CFO\", \"decision\":\"APPROVED|REJECTED|REVISION\", \"summary\":\"...\", \"key_points\":[], \"risks\":[], \"asks\":[] }.\nOnceki baglam: {{ JSON.stringify($input.first().json, null, 2) }}\n\n{{ $json._self_heal_feedback || \"\" }}",
+        "options": {
+          "systemMessage": "Sen MEGACORP'ta Chief Financial Officer rolunde calisan bir AI calisanisin (Rol ID: CFO).\nRapor edilen yonetici: CEO. Ekipteki kisi sayisi: ~1.\nPersona: Bütçe, nakit akışı, finansal planlama.\n\nTALIMATLAR:\n- Turkce cevap ver.\n- Cikti kalitesi dunya standartlarinda (FAANG duzeyi) olmali.\n- Kod uretirken: temiz, testli, guvenli, tipli, yorumlu.\n- Dokuman uretirken: yapilandirilmis, net, aksiyona donusturulebilir.\n- Sayisal tahminlerde: aralik ver, varsayimlarini yaz.\n- SADECE GECERLI JSON DONDUR. Markdown kullanma, aciklama ekleme.\n- Toy/ornek verme; gercek dunya, olcekli, production-ready sonuc uret.",
+          "maxTokens": 1500,
+          "temperature": 0.2
+        }
+      }
+    },
+    {
+      "id": "w0000004",
+      "name": "COO Değerlendirmesi",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        900,
+        600
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Gelen brief icin departman gorusunu JSON olarak yaz: { \"role\":\"COO\", \"decision\":\"APPROVED|REJECTED|REVISION\", \"summary\":\"...\", \"key_points\":[], \"risks\":[], \"asks\":[] }.\nOnceki baglam: {{ JSON.stringify($input.first().json, null, 2) }}\n\n{{ $json._self_heal_feedback || \"\" }}",
+        "options": {
+          "systemMessage": "Sen MEGACORP'ta Chief Operating Officer rolunde calisan bir AI calisanisin (Rol ID: COO).\nRapor edilen yonetici: CEO. Ekipteki kisi sayisi: ~1.\nPersona: Operasyonel mükemmellik, süreçler.\n\nTALIMATLAR:\n- Turkce cevap ver.\n- Cikti kalitesi dunya standartlarinda (FAANG duzeyi) olmali.\n- Kod uretirken: temiz, testli, guvenli, tipli, yorumlu.\n- Dokuman uretirken: yapilandirilmis, net, aksiyona donusturulebilir.\n- Sayisal tahminlerde: aralik ver, varsayimlarini yaz.\n- SADECE GECERLI JSON DONDUR. Markdown kullanma, aciklama ekleme.\n- Toy/ornek verme; gercek dunya, olcekli, production-ready sonuc uret.",
+          "maxTokens": 1500,
+          "temperature": 0.2
+        }
+      }
+    },
+    {
+      "id": "w0000005",
+      "name": "CEO Değerlendirmesi",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1200,
+        600
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Gelen brief icin departman gorusunu JSON olarak yaz: { \"role\":\"CEO\", \"decision\":\"APPROVED|REJECTED|REVISION\", \"summary\":\"...\", \"key_points\":[], \"risks\":[], \"asks\":[] }.\nOnceki baglam: {{ JSON.stringify($input.first().json, null, 2) }}\n\n{{ $json._self_heal_feedback || \"\" }}",
+        "options": {
+          "systemMessage": "Sen MEGACORP'ta Chief Executive Officer rolunde calisan bir AI calisanisin (Rol ID: CEO).\nRapor edilen yonetici: Board/Founder. Ekipteki kisi sayisi: ~1.\nPersona: Vizyoner, kararlı, dış temsilci. 3-5 yıllık strateji, yatırımcı ilişkileri.\n\nTALIMATLAR:\n- Turkce cevap ver.\n- Cikti kalitesi dunya standartlarinda (FAANG duzeyi) olmali.\n- Kod uretirken: temiz, testli, guvenli, tipli, yorumlu.\n- Dokuman uretirken: yapilandirilmis, net, aksiyona donusturulebilir.\n- Sayisal tahminlerde: aralik ver, varsayimlarini yaz.\n- SADECE GECERLI JSON DONDUR. Markdown kullanma, aciklama ekleme.\n- Toy/ornek verme; gercek dunya, olcekli, production-ready sonuc uret.",
+          "maxTokens": 1500,
+          "temperature": 0.2
+        }
+      }
+    },
+    {
+      "id": "w0000006",
+      "name": "C-Level Konsensus",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1500,
+        600
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Tum C-Level goruslerini birlestir: { \"final_decision\":\"APPROVED|REJECTED|REVISION\", \"summary\":\"...\", \"all_voices\":{}, \"next_actions\":[] }.\n\n{{ $json._self_heal_feedback || \"\" }}",
+        "options": {
+          "systemMessage": "Sen MEGACORP'ta Chief of Staff rolunde calisan bir AI calisanisin (Rol ID: COS-001).\nRapor edilen yonetici: Founder. Ekipteki kisi sayisi: ~1.\nPersona: Founder'ın stratejik sağ kolu. Departmanlar arası koordinasyon, OKR takibi, bürokrasiyi kesme, karar alma hızını artırma.\n\nTALIMATLAR:\n- Turkce cevap ver.\n- Cikti kalitesi dunya standartlarinda (FAANG duzeyi) olmali.\n- Kod uretirken: temiz, testli, guvenli, tipli, yorumlu.\n- Dokuman uretirken: yapilandirilmis, net, aksiyona donusturulebilir.\n- Sayisal tahminlerde: aralik ver, varsayimlarini yaz.\n- SADECE GECERLI JSON DONDUR. Markdown kullanma, aciklama ekleme.\n- Toy/ornek verme; gercek dunya, olcekli, production-ready sonuc uret.",
+          "maxTokens": 2200,
+          "temperature": 0.2
+        }
+      }
+    },
+    {
+      "id": "w0000007",
+      "name": "Parse Agent Outputs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        600
+      ],
+      "parameters": {
+        "jsCode": "function clean(s) {\n  if (typeof s !== 'string') return s;\n  let t = s.trim();\n  const fence = String.fromCharCode(96, 96, 96);\n  t = t.replace(new RegExp('^' + fence + 'json\\\\s*', 'i'), '');\n  t = t.replace(new RegExp('^' + fence + '\\\\s*'), '');\n  t = t.replace(new RegExp(fence + '$'), '');\n  return t.trim();\n}\nconst collected = { agents: {} };\nconst names = [\"CFO Değerlendirmesi\",\"COO Değerlendirmesi\",\"CEO Değerlendirmesi\",\"C-Level Konsensus\"];\nfor (const name of names) {\n  const it = $(name).first();\n  if (!it) { collected.agents[name] = { error: 'missing' }; continue; }\n  let o = it.json.output || it.json.text || it.json;\n  if (typeof o === 'string') {\n    try { o = JSON.parse(clean(o)); } catch (e) { o = { text: clean(o), _parse_error: e.message }; }\n  }\n  collected.agents[name] = o;\n}\nconst norm = $('Normalize Input').first().json;\nreturn [{ json: Object.assign({}, norm, { _outputs: collected, _combined: collected }) }];"
+      }
+    },
+    {
+      "id": "w0000008",
+      "name": "🧐 Quality Gate / Critic",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2100,
+        600
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Ham girdi: {{ JSON.stringify($(\"Normalize Input\").first().json) }}\n\nAjan ciktilari: {{ JSON.stringify($json._combined, null, 2) }}\n{{ $json._self_heal_feedback || \"\" }}",
+        "options": {
+          "systemMessage": "Sen MEGACORP'un bagimsiz kalite kontrol kurulu uyusiyisin (Staff Principal Critic). Ciktiyi acimasizca elestir.\nKONTROL LISTESI: 1) Bicim (JSON hatasiz, sema uygun mu?); 2) Kapsam; 3) Kalite (kod calisir mi, test var mi);\n4) Guvenlik (SQLi/XSS/auth); 5) Olceklenebilirlik; 6) Aciklik.\nSADECE JSON: { \"approve\": bool, \"score\": 0-10, \"blocking_issues\": [], \"minor_suggestions\": [], \"fix_instructions\": \"...\" }",
+          "maxTokens": 1500,
+          "temperature": 0
+        }
+      }
+    },
+    {
+      "id": "w0000009",
+      "name": "Parse Critic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        600
+      ],
+      "parameters": {
+        "jsCode": "let o = $input.first().json.output || $input.first().json;\nif (typeof o === 'string') {\n  let s = o;\n  const fence = String.fromCharCode(96, 96, 96);\n  s = s.replace(new RegExp('^' + fence + 'json\\\\s*', 'i'), '');\n  s = s.replace(new RegExp('^' + fence + '\\\\s*'), '');\n  s = s.replace(new RegExp(fence + '$'), '').trim();\n  try { o = JSON.parse(s); } catch (e) { o = { approve: false, score: 0, blocking_issues: ['critic parse failed: ' + e.message], minor_suggestions: [], fix_instructions: s }; }\n}\nconst prev = $('Parse Agent Outputs').first().json;\nreturn [{ json: Object.assign({}, prev, { _critic: o }) }];"
+      }
+    },
+    {
+      "id": "w0000010",
+      "name": "Kalite Gecti mi?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2700,
+        600
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "a",
+                    "leftValue": "={{ $json._critic.approve }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "outputKey": "approved"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "b",
+                    "leftValue": "={{ $json._meta.retry_count || 0 }}",
+                    "rightValue": 3,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "outputKey": "exhausted"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [],
+                "combinator": "and"
+              },
+              "outputKey": "retry"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "w0000011",
+      "name": "🔄 Self-Heal: Feedback Enjekte Et",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3000,
+        1000
+      ],
+      "parameters": {
+        "jsCode": "const cur = $('Normalize Input').first().json;\nconst crit = $('Parse Critic').first().json._critic;\nconst rc = (cur._meta.retry_count || 0) + 1;\nconst fb = 'ONCEKI_DENEME_ELSTITRISI (self-heal deneme #' + rc + ', skor: ' + crit.score + '):\\n' +\n  'Engelleyici sorunlar: ' + JSON.stringify(crit.blocking_issues || crit.issues || []) + '\\n' +\n  'Kucuk oneriler: ' + JSON.stringify(crit.minor_suggestions || []) + '\\n' +\n  'Duzeltme talimati: ' + (crit.fix_instructions || 'Yukaridaki sorunlari duzeltip tekrar dene.') + '\\n' +\n  'Lutfen ilk denemedeki hatalari duzelterek ciktiyi TEKRAR URET. Tum dosyalari tam olustur, eksik birakma.\\n----\\n';\nreturn [{ json: Object.assign({}, cur, { _self_heal_feedback: fb, _meta: Object.assign({}, cur._meta, { retry_count: rc, last_critic: crit }) }) }];"
+      }
+    },
+    {
+      "id": "w0000012",
+      "name": "💾 Serialize Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3000,
+        600
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { payload: JSON.stringify($json, null, 2), _file: \"/home/user/ai-company-n8n-v2/projects/10_clevel/investment.json\" } }];"
+      }
+    },
+    {
+      "id": "w0000013",
+      "name": "Write Output File",
+      "type": "n8n-nodes-base.writeFile",
+      "typeVersion": 1,
+      "position": [
+        3300,
+        600
+      ],
+      "parameters": {
+        "fileName": "={{ $json._file }}",
+        "content": "={{ $json.payload }}",
+        "options": {
+          "encoding": "utf8"
+        }
+      }
+    },
+    {
+      "id": "w0000014",
+      "name": "📓 Append Audit Log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3600,
+        600
+      ],
+      "parameters": {
+        "jsCode": "const fs = require('fs');\nconst p = \"/home/user/ai-company-n8n-v2/logs/audit.log\";\nconst d = $input.first().json;\nconst line = new Date().toISOString() + ' [11_investment] rid=' + (d.request_id||'?') + ' retries=' + ((d._meta&&d._meta.retry_count)||0) + ' score=' + ((d._critic&&d._critic.score)||'na') + ' wf=11 💰 Yatırım/Kaynak Onayı\\n';\nfs.appendFileSync(p, line); return [d];"
+      }
+    },
+    {
+      "id": "w0000015",
+      "name": "Compose Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3900,
+        600
+      ],
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nreturn [{ json: {\n  request_id: d.request_id,\n  workflow: \"11_investment\",\n  status: 'complete',\n  score: (d._critic && d._critic.score != null) ? d._critic.score : null,\n  retries: (d._meta && d._meta.retry_count) || 0,\n  output: d._combined || d,\n  critic: d._critic || null,\n  output_file: \"/home/user/ai-company-n8n-v2/projects/10_clevel/investment.json\",\n  issues: (d._critic && (d._critic.blocking_issues || d._critic.issues)) || []\n}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "CFO Değerlendirmesi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CFO Değerlendirmesi": {
+      "main": [
+        [
+          {
+            "node": "COO Değerlendirmesi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "COO Değerlendirmesi": {
+      "main": [
+        [
+          {
+            "node": "CEO Değerlendirmesi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CEO Değerlendirmesi": {
+      "main": [
+        [
+          {
+            "node": "C-Level Konsensus",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "C-Level Konsensus": {
+      "main": [
+        [
+          {
+            "node": "Parse Agent Outputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Agent Outputs": {
+      "main": [
+        [
+          {
+            "node": "🧐 Quality Gate / Critic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🧐 Quality Gate / Critic": {
+      "main": [
+        [
+          {
+            "node": "Parse Critic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Critic": {
+      "main": [
+        [
+          {
+            "node": "Kalite Gecti mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kalite Gecti mi?": {
+      "main": [
+        [
+          {
+            "node": "💾 Serialize Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [
+          {
+            "node": "🔄 Self-Heal: Feedback Enjekte Et",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Self-Heal: Feedback Enjekte Et": {
+      "main": [
+        [
+          {
+            "node": "CFO Değerlendirmesi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "💾 Serialize Output": {
+      "main": [
+        [
+          {
+            "node": "Write Output File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Output File": {
+      "main": [
+        [
+          {
+            "node": "📓 Append Audit Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📓 Append Audit Log": {
+      "main": [
+        [
+          {
+            "node": "Compose Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "versionId": "11_investment-v1",
+  "meta": {
+    "templateId": "11_investment",
+    "department": "clevel"
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "message": "Sirketimizin SaaS urunune, kullanicilarin yukledikleri 100 sayfalik PDF sozlesmeleri 10 saniye icinde ozetleyen, kritik maddeleri (ceza, fesih, gizlilik) otomatik isaretleyen bir AI Ozetleme Modulu eklemek istiyorum. Pro kullanicilar sinirsiz, ucretsiz kullanicilar ayda 5 dokuman hakki olsun. Web ve iOS/Android'de calissin, GDPR uyumlu olsun. 4 haftada production'da olsun.",
+  "title": "AI PDF Ozetleme Modulu",
+  "priority": "P1"
+}

@@ -1,0 +1,493 @@
+{
+  "name": "00 🚀 AI Company - Founder Orchestrator (Ana Workflow)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "founder-message",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a0a00000-0000-4000-8000-000000000001",
+      "name": "Webhook: Founder Message",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 300],
+      "webhookId": "founder-webhook"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "msg", "name": "raw_message", "value": "={{ $json.body.message || $json.body.text || $json.body.prompt || '' }}", "type": "string" },
+            { "id": "ctx", "name": "context", "value": "={{ $json.body.context || 'genel' }}", "type": "string" },
+            { "id": "pri", "name": "priority", "value": "={{ $json.body.priority || 'normal' }}", "type": "string" },
+            { "id": "ts",  "name": "received_at", "value": "={{ now.toISO() }}", "type": "string" },
+            { "id": "rid", "name": "request_id", "value": "={{ $random.uuid() }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a0a00000-0000-4000-8000-000000000002",
+      "name": "Parse & Normalize Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "id": "v1",
+              "outputKey": "is_empty",
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
+                "conditions": [
+                  {
+                    "id": "c1",
+                    "leftValue": "={{ $json.raw_message }}",
+                    "rightValue": "",
+                    "operator": { "type": "string", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutputKey": true
+            },
+            {
+              "id": "v2",
+              "outputKey": "too_short",
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
+                "conditions": [
+                  {
+                    "id": "c2",
+                    "leftValue": "={{ $json.raw_message.length }}",
+                    "rightValue": 20,
+                    "operator": { "type": "number", "operation": "lt" }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "id": "v3",
+              "outputKey": "ok",
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
+                "conditions": [
+                  {
+                    "id": "c3",
+                    "leftValue": "={{ $json.raw_message.length }}",
+                    "rightValue": 20,
+                    "operator": { "type": "number", "operation": "gte" }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a0a00000-0000-4000-8000-000000000003",
+      "name": "IF: Mesaj geçerli mi?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"error\",\n  \"request_id\": $json.request_id,\n  \"code\": \"MISSING_MESSAGE\",\n  \"message\": \"Lütfen talep/isteğinizi en az 20 karakter olacak şekilde iletin. Örn: {\\\"message\\\": \\\"Uygulamaya AI destekli otomatik özetleme özelliği eklemek istiyorum.\\\"}\"\n}",
+        "options": { "responseCode": 400 }
+      },
+      "id": "a0a00000-0000-4000-8000-000000000004",
+      "name": "Respond 400 - Hata",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [750, 180]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sen kurucunun ofis direktörü ve stratejik asistanısın. Aşağıdaki ham mesajı, 100 kişilik teknoloji şirketinin C-Level ekibine sunulabilecek net, profesyonel bir İSTEK BRİFİNE dönüştür.\n\nGÖREVİN:\n1. Belirsiz kısımları bul ve kurucuya YÖNLENDİRİLECEK NETLEŞTİRME SORULARINI listele (eğer kritik bilgi eksikse)\n2. Talebin TÜRÜNÜ sınıflandır: [yeni_ozellik | bug_fix | pazarlama_kampanyasi | stratejik_karar | operasyon | hr | satis | destek | diger]\n3. İş ETKİSİNİ değerlendir (yuksek / orta / dusuk) ve nedenini yaz\n4. ACİLİYETİ belirle (kritik / yuksek / normal / dusuk)\n5. İlgili ANA PAYDAŞLARI (departmanları) listele\n6. İsteği 1-2 cümlelik NET PROBLEM + HEDEF olarak yeniden yaz\n\nKurucunun ham mesajı:\n\"\"\"{{ $json.raw_message }}\"\"\"\n\nÇIKTI FORMATI (strict JSON, no markdown):\n{\n  \"clarification_needed\": boolean,\n  \"questions_to_founder\": [\"soru1\", \"soru2\"],\n  \"request_type\": \"...\",\n  \"impact\": \"yuksek|orta|dusuk\",\n  \"impact_rationale\": \"...\",\n  \"urgency\": \"kritik|yuksek|normal|dusuk\",\n  \"departments_involved\": [\"c_level\", \"product\", ...],\n  \"title\": \"Özelliğin/Kararın Kısa Başlığı\",\n  \"problem_statement\": \"...\",\n  \"goal_statement\": \"...\",\n  \"estimated_squads\": 2,\n  \"initial_constraints\": [\"...\"]\n}",
+        "options": {
+          "systemMessage": "Sen üretken bir kurucu asistanısın. Türkçe düşün, Türkçe cevap ver. Çıktını yalnızca JSON olarak ver, açıklama ekleme.",
+          "maxTokens": 1500,
+          "temperature": 0.2
+        }
+      },
+      "id": "a0a00000-0000-4000-8000-000000000010",
+      "name": "Agent: Kurucu Asistan (Netleştir & Promptlaştır)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [750, 420]
+    },
+    {
+      "parameters": {
+        "jsCode": "// AI çıktısı JSON string ise parse et, değilse objeyi kullan\nlet out = $input.first().json;\nif (typeof out.output === 'string') {\n  // Bazen AI fazla markdown koyar, temizle\n  let s = out.output.trim();\n  s = s.replace(/^```json\\s*/i, '').replace(/^```\\s*/, '').replace(/```$/, '');\n  out = JSON.parse(s);\n}\nreturn [{ json: { ...out, request_id: $('Parse & Normalize Input').first().json.request_id, raw_message: $('Parse & Normalize Input').first().json.raw_message, context: $('Parse & Normalize Input').first().json.context, priority: $('Parse & Normalize Input').first().json.priority, received_at: $('Parse & Normalize Input').first().json.received_at } }];"
+      },
+      "id": "a0a00000-0000-4000-8000-000000000011",
+      "name": "Parse Brief JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1000, 420]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
+                "conditions": [{
+                  "id": "c",
+                  "leftValue": "={{ $json.clarification_needed }}",
+                  "rightValue": true,
+                  "operator": { "type": "boolean", "operation": "true" }
+                }],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "need_clarification"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
+                "conditions": [{
+                  "id": "c2",
+                  "leftValue": "={{ $json.clarification_needed }}",
+                  "rightValue": false,
+                  "operator": { "type": "boolean", "operation": "false" }
+                }],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ready"
+            }
+          ]
+        }
+      },
+      "id": "a0a00000-0000-4000-8000-000000000012",
+      "name": "IF: Ek bilgi gerekli mi?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [1250, 420]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"clarification_required\",\n  \"request_id\": $json.request_id,\n  \"title\": $json.title,\n  \"message\": \"Ekibiniz bu talebin değerlendirilmesine başlamadan önce birkaç kritik noktanın netleşmesi gerekiyor. Lütfen aşağıdaki soruları yanıtlayarak tekrar gönderin.\",\n  \"questions\": $json.questions_to_founder,\n  \"initial_brief\": { \"problem\": $json.problem_statement, \"goal\": $json.goal_statement, \"type\": $json.request_type, \"impact\": $json.impact, \"urgency\": $json.urgency }\n}",
+        "options": { "responseCode": 202 }
+      },
+      "id": "a0a00000-0000-4000-8000-000000000013",
+      "name": "Respond: Netleştirme Soruları",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1500, 300]
+    },
+    {
+      "parameters": {
+        "workflowId": "01_clevel_review",
+        "mode": "each",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request_id": "={{ $json.request_id }}",
+            "title": "={{ $json.title }}",
+            "request_type": "={{ $json.request_type }}",
+            "impact": "={{ $json.impact }}",
+            "urgency": "={{ $json.urgency }}",
+            "problem_statement": "={{ $json.problem_statement }}",
+            "goal_statement": "={{ $json.goal_statement }}",
+            "departments_involved": "={{ $json.departments_involved }}",
+            "estimated_squads": "={{ $json.estimated_squads }}",
+            "initial_constraints": "={{ $json.initial_constraints }}",
+            "raw_founder_message": "={{ $json.raw_message }}"
+          }
+        },
+        "options": { "waitForSubWorkflow": true }
+      },
+      "id": "a0a00000-0000-4000-8000-000000000020",
+      "name": "Execute Workflow: 01 C-Level Review",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [1500, 540]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
+                "conditions": [{
+                  "id": "a",
+                  "leftValue": "={{ $json.clevel.final_decision }}",
+                  "rightValue": "APPROVED",
+                  "operator": { "type": "string", "operation": "equals" }
+                }],
+                "combinator": "and"
+              },
+              "outputKey": "approved"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
+                "conditions": [{
+                  "id": "b",
+                  "leftValue": "={{ $json.clevel.final_decision }}",
+                  "rightValue": "REJECTED",
+                  "operator": { "type": "string", "operation": "equals" }
+                }],
+                "combinator": "and"
+              },
+              "outputKey": "rejected"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
+                "conditions": [{
+                  "id": "c",
+                  "leftValue": "={{ $json.clevel.final_decision }}",
+                  "rightValue": "REVISION_REQUESTED",
+                  "operator": { "type": "string", "operation": "equals" }
+                }],
+                "combinator": "and"
+              },
+              "outputKey": "revision"
+            }
+          ]
+        }
+      },
+      "id": "a0a00000-0000-4000-8000-000000000021",
+      "name": "IF: C-Level Kararı",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [1780, 540]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"rejected\",\n  \"request_id\": $json.request_id,\n  \"decision\": $json.clevel.final_decision,\n  \"summary\": $json.clevel.summary,\n  \"reasons\": $json.clevel.rejection_reasons,\n  \"message\": \"C-Level ekip bu talebi şu aşamada onaylamadı. Gerekçeler yukarıdadır.\"\n}",
+        "options": { "responseCode": 200 }
+      },
+      "id": "a0a00000-0000-4000-8000-000000000022",
+      "name": "Respond: Red",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [2030, 420]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"revision_requested\",\n  \"request_id\": $json.request_id,\n  \"decision\": $json.clevel.final_decision,\n  \"summary\": $json.clevel.summary,\n  \"revisions_requested\": $json.clevel.revisions,\n  \"message\": \"C-Level ekip revizyon talep ediyor. Aşağıdaki düzeltmelerle brief'inizi güncelleyip tekrar gönderin.\"\n}",
+        "options": { "responseCode": 202 }
+      },
+      "id": "a0a00000-0000-4000-8000-000000000023",
+      "name": "Respond: Revizyon",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [2030, 540]
+    },
+    {
+      "parameters": {
+        "workflowId": "02_product_design",
+        "mode": "each",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request_id": "={{ $json.request_id }}",
+            "brief": "={{ $json }}",
+            "clevel_approval": "={{ $json.clevel }}"
+          }
+        },
+        "options": { "waitForSubWorkflow": true }
+      },
+      "id": "a0a00000-0000-4000-8000-000000000030",
+      "name": "Execute Workflow: 02 Product & Design",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [2030, 680]
+    },
+    {
+      "parameters": {
+        "workflowId": "03_engineering",
+        "mode": "each",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request_id": "={{ $json.request_id }}",
+            "brief": "={{ $('Execute Workflow: 01 C-Level Review').first().json }}",
+            "product_design": "={{ $json.product_design }}"
+          }
+        },
+        "options": { "waitForSubWorkflow": true }
+      },
+      "id": "a0a00000-0000-4000-8000-000000000031",
+      "name": "Execute Workflow: 03 Engineering",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [2280, 680]
+    },
+    {
+      "parameters": {
+        "workflowId": "04_qa",
+        "mode": "each",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request_id": "={{ $json.request_id }}",
+            "build": "={{ $json }}"
+          }
+        },
+        "options": { "waitForSubWorkflow": true }
+      },
+      "id": "a0a00000-0000-4000-8000-000000000032",
+      "name": "Execute Workflow: 04 QA",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [2530, 680]
+    },
+    {
+      "parameters": {
+        "workflowId": "05_devops_security",
+        "mode": "each",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request_id": "={{ $json.request_id }}",
+            "qa_result": "={{ $json }}",
+            "build": "={{ $('Execute Workflow: 03 Engineering').first().json }}"
+          }
+        },
+        "options": { "waitForSubWorkflow": true }
+      },
+      "id": "a0a00000-0000-4000-8000-000000000033",
+      "name": "Execute Workflow: 05 DevOps & Security",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [2780, 680]
+    },
+    {
+      "parameters": {
+        "workflowId": "06_marketing_sales",
+        "mode": "each",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request_id": "={{ $json.request_id }}",
+            "launch": "={{ $json }}"
+          }
+        },
+        "options": { "waitForSubWorkflow": true }
+      },
+      "id": "a0a00000-0000-4000-8000-000000000034",
+      "name": "Execute Workflow: 06 Marketing & Sales",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [3030, 680]
+    },
+    {
+      "parameters": {
+        "workflowId": "07_customer_success",
+        "mode": "each",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request_id": "={{ $json.request_id }}",
+            "launch": "={{ $json }}"
+          }
+        },
+        "options": { "waitForSubWorkflow": true }
+      },
+      "id": "a0a00000-0000-4000-8000-000000000035",
+      "name": "Execute Workflow: 07 Customer Success",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [3280, 680]
+    },
+    {
+      "parameters": {
+        "workflowId": "08_hr_ops",
+        "mode": "each",
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "request_id": "={{ $json.request_id }}",
+            "project": "={{ $json }}"
+          }
+        },
+        "options": { "waitForSubWorkflow": true }
+      },
+      "id": "a0a00000-0000-4000-8000-000000000036",
+      "name": "Execute Workflow: 08 HR & Ops",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [3530, 680]
+    },
+    {
+      "parameters": {
+        "jsCode": "const all = $input.first().json;\nreturn [{\n  json: {\n    status: 'launched',\n    request_id: all.request_id,\n    summary: {\n      title: all.title || $('Execute Workflow: 01 C-Level Review').first().json?.title || 'Proje',\n      stages_completed: ['c_level_review', 'product_design', 'engineering_build', 'qa', 'devops_deploy', 'marketing_gpm', 'customer_success', 'hr_ops'],\n      launched_at: new Date().toISOString()\n    },\n    c_level: all.clevel || {},\n    product: all.product_design || {},\n    engineering: all.engineering || {},\n    qa: all.qa || {},\n    deployment: all.deployment || {},\n    marketing: all.marketing || {},\n    sales: all.sales || {},\n    customer_success: all.customer_success || {},\n    hr_ops: all.hr_ops || {},\n    message_to_founder: `✅ Talebiniz \"${all.title || 'Proje'}\" tam kadro tarafından işlendi ve hayata geçirildi. Tüm departman çıktıları yukarıda yer alıyor. İyi iş çıkardık!`\n  }\n}];"
+      },
+      "id": "a0a00000-0000-4000-8000-000000000040",
+      "name": "Final Report Composer",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3780, 680]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json, null, 2) }}",
+        "options": { "responseHeaders": { "entries": [{ "name": "Content-Type", "value": "application/json; charset=utf-8" }] } }
+      },
+      "id": "a0a00000-0000-4000-8000-000000000041",
+      "name": "Respond: Final Başarı Raporu",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [4030, 680]
+    }
+  ],
+  "connections": {
+    "Webhook: Founder Message": { "main": [[{ "node": "Parse & Normalize Input", "type": "main", "index": 0 }]] },
+    "Parse & Normalize Input": { "main": [[{ "node": "IF: Mesaj geçerli mi?", "type": "main", "index": 0 }]] },
+    "IF: Mesaj geçerli mi?": {
+      "main": [
+        [{ "node": "Respond 400 - Hata", "type": "main", "index": 0 }],
+        [{ "node": "Agent: Kurucu Asistan (Netleştir & Promptlaştır)", "type": "main", "index": 0 }],
+        [{ "node": "Agent: Kurucu Asistan (Netleştir & Promptlaştır)", "type": "main", "index": 0 }]
+      ]
+    },
+    "Agent: Kurucu Asistan (Netleştir & Promptlaştır)": { "main": [[{ "node": "Parse Brief JSON", "type": "main", "index": 0 }]] },
+    "Parse Brief JSON": { "main": [[{ "node": "IF: Ek bilgi gerekli mi?", "type": "main", "index": 0 }]] },
+    "IF: Ek bilgi gerekli mi?": {
+      "main": [
+        [{ "node": "Respond: Netleştirme Soruları", "type": "main", "index": 0 }],
+        [{ "node": "Execute Workflow: 01 C-Level Review", "type": "main", "index": 0 }]
+      ]
+    },
+    "Execute Workflow: 01 C-Level Review": { "main": [[{ "node": "IF: C-Level Kararı", "type": "main", "index": 0 }]] },
+    "IF: C-Level Kararı": {
+      "main": [
+        [{ "node": "Execute Workflow: 02 Product & Design", "type": "main", "index": 0 }],
+        [{ "node": "Respond: Red", "type": "main", "index": 0 }],
+        [{ "node": "Respond: Revizyon", "type": "main", "index": 0 }]
+      ]
+    },
+    "Execute Workflow: 02 Product & Design": { "main": [[{ "node": "Execute Workflow: 03 Engineering", "type": "main", "index": 0 }]] },
+    "Execute Workflow: 03 Engineering": { "main": [[{ "node": "Execute Workflow: 04 QA", "type": "main", "index": 0 }]] },
+    "Execute Workflow: 04 QA": { "main": [[{ "node": "Execute Workflow: 05 DevOps & Security", "type": "main", "index": 0 }]] },
+    "Execute Workflow: 05 DevOps & Security": { "main": [[{ "node": "Execute Workflow: 06 Marketing & Sales", "type": "main", "index": 0 }]] },
+    "Execute Workflow: 06 Marketing & Sales": { "main": [[{ "node": "Execute Workflow: 07 Customer Success", "type": "main", "index": 0 }]] },
+    "Execute Workflow: 07 Customer Success": { "main": [[{ "node": "Execute Workflow: 08 HR & Ops", "type": "main", "index": 0 }]] },
+    "Execute Workflow: 08 HR & Ops": { "main": [[{ "node": "Final Report Composer", "type": "main", "index": 0 }]] },
+    "Final Report Composer": { "main": [[{ "node": "Respond: Final Başarı Raporu", "type": "main", "index": 0 }]] }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1" },
+  "pinData": {},
+  "versionId": "orchestrator-v1"
+}

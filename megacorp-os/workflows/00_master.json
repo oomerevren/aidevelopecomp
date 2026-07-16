@@ -1,0 +1,174 @@
+{
+  "name": "00 \ud83e\udde0 MASTER \u2014 Founder Command Center",
+  "nodes": [
+    {
+      "id": "930c847d6e53",
+      "name": "Founder Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "founder",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "936976fc57b9",
+      "name": "Normalize",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        280,
+        200
+      ],
+      "parameters": {
+        "jsCode": "\nlet b = $input.first().json;\nif (b.body && typeof b.body === 'string') { try { b = Object.assign({}, b, JSON.parse(b.body)); } catch(e){} }\nif (!b.message) return [{json:{error:'message required'}}];\nreturn [{json: {message: b.message, title: b.title||null, priority: b.priority||'P2'}}];"
+      }
+    },
+    {
+      "id": "502e010652e7",
+      "name": "Call OS API \u2192 /api/founder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        200
+      ],
+      "parameters": {
+        "url": "http://127.0.0.1:5679/api/founder",
+        "method": "POST",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "message",
+              "value": "={{ $json.message }}"
+            },
+            {
+              "name": "title",
+              "value": "={{ $json.title }}"
+            },
+            {
+              "name": "priority",
+              "value": "={{ $json.priority }}"
+            }
+          ]
+        },
+        "jsonParameters": false,
+        "options": {
+          "timeout": 300000
+        }
+      }
+    },
+    {
+      "id": "e11b06d66dc1",
+      "name": "Wait for completion",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [
+        840,
+        200
+      ],
+      "parameters": {
+        "resume": "webhook",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "be381abc2d56",
+      "name": "Poll Project Status",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        200
+      ],
+      "parameters": {
+        "jsCode": "\nconst project_id = $('Call OS API \u2192 /api/founder').first().json.project_id;\nconst sleep = ms => new Promise(r=>setTimeout(r,ms));\nfor (let i=0;i<200;i++){\n  const r = await fetch('http://127.0.0.1:5679/api/projects/'+project_id).then(x=>x.json());\n  const states = (r.tasks||[]).map(t=>t.status);\n  if (states.every(s=>['done','failed','skipped'].includes(s))){\n    return [{json:{project_id, result:r}}];\n  }\n  await sleep(3000);\n}\nthrow new Error('Timeout waiting for project '+project_id);"
+      }
+    },
+    {
+      "id": "774488f0c65b",
+      "name": "\u2705 Report",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1400,
+        200
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.result, null, 2) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Founder Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize": {
+      "main": [
+        [
+          {
+            "node": "Call OS API \u2192 /api/founder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call OS API \u2192 /api/founder": {
+      "main": [
+        [
+          {
+            "node": "Poll Project Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Project Status": {
+      "main": [
+        [
+          {
+            "node": "\u2705 Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "versionId": "master-v1",
+  "webhookId": "founder-webhook"
+}

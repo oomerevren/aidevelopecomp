@@ -1,0 +1,53 @@
+{
+  "name": "02 \ud83d\udccb List Projects",
+  "nodes": [
+    {
+      "id": "5352e1519509",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "f05bd65a78c2",
+      "name": "Call OS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        200
+      ],
+      "parameters": {
+        "url": "http://127.0.0.1:5679/api/projects",
+        "method": "GET",
+        "sendBody": true,
+        "jsonParameters": true,
+        "bodyParametersJson": "{}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Call OS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "versionId": "02-\ud83d\udccb-List-Projects-v1"
+}

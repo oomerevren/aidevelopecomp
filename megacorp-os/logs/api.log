@@ -1,0 +1,4 @@
+[api] "GET /api/health HTTP/1.1" 200 -
+[api] "POST /api/founder HTTP/1.1" 400 -
+[api] "GET /api/nope HTTP/1.1" 404 -
+[api] "POST /api/founder HTTP/1.1" 202 -

@@ -1,0 +1,33 @@
+{
+  "name": "07 💚 Customer Success (Head of CS, CSM, Support)",
+  "nodes": [
+    { "parameters": { "inputFields": { "values": [{"name":"request_id","type":"string"},{"name":"launch","type":"string"}]}}, "id":"b7-1","name":"Start","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[0,300]},
+    { "parameters": { "jsCode": "let l=$input.first().json.launch; if(typeof l==='string')try{l=JSON.parse(l)}catch(e){} return [{json:{...$input.first().json,launch:l||{}}}];" }, "id":"b7-2","name":"Normalize","type":"n8n-nodes-base.code","typeVersion":2,"position":[250,300]},
+    { "parameters": {
+        "promptType":"define",
+        "text":"Sen Head of Customer Success'sın. Retention ve churn minimizasyonu için lansman sonrası planı çıkar.\n\nLaunch: {{ JSON.stringify($json.launch, null, 2) }}\n\nJSON: { \"role\":\"Head of CS\", \"retention_strategy\":[\"in-app onboarding\",\"30-60-90 check-ins\"], \"churn_early_warning_signals\":[\"7 gün giriş yok\",\"<3 feature kullanımı\"], \"nps_survey_days\":[7,30,90], \"onboarding_webinar_schedule\":\"weekly\", \"success_metrics\":{\"activation_rate_pct\":40,\"retention_day30_pct\":70,\"nps\":50} }",
+        "options":{"systemMessage":"Müşteri odaklı, empatik. Sadece JSON.","temperature":0.3,"maxTokens":1200}
+      }, "id":"b7-3","name":"Head of CS - Strateji","type":"@n8n/n8n-nodes-langchain.agent","typeVersion":1.7,"position":[500,180]},
+    { "parameters": {
+        "promptType":"define",
+        "text":"Sen Customer Success Manager'sın. Kurumsal müşteri iletişimini hazırla.\n\nCS Strateji: {{ $json.output || JSON.stringify($json) }}\n\nJSON: { \"role\":\"CSM\", \"customer_email_templates\": [ {\"trigger\":\"post_purchase_day_0\",\"subject\":\"...\",\"body\":\"...\"}, {\"trigger\":\"day_7_checkin\",\"subject\":\"...\",\"body\":\"...\"} ], \"onboarding_checklist\": [\"hesap kurulumu\",\"ilk özelliği kullanma\",\"entegrasyonlar\",\"takım davet etme\"], \"qbr_agenda\": [\"Kullanım metrikleri\",\"Yeni özellikler\",\"Sorunlar\",\"Önümüzdeki çeyrek hedefler\"], \"escalation_matrix\": {\"technical_bug\":\"Support L2\",\"feature_request\":\"PM\",\"billing\":\"Finance\"} }",
+        "options":{"systemMessage":"Empatik, organize. Sadece JSON.","temperature":0.4,"maxTokens":1800}
+      }, "id":"b7-4","name":"CSM - Müşteri İletişimi","type":"@n8n/n8n-nodes-langchain.agent","typeVersion":1.7,"position":[780,180]},
+    { "parameters": {
+        "promptType":"define",
+        "text":"Sen Technical Support Engineer'sın. Kullanıcıların destek talepleri için runbook hazırla.\n\nLaunch: {{ JSON.stringify($('Normalize').first().json.launch, null, 2) }}\n\nJSON: { \"role\":\"Technical Support\", \"help_center_article\": {\"title\":\"Yeni özellik nasıl kullanılır?\",\"sections\":[{\"heading\":\"Adım 1: ...\",\"body\":\"...\"}]}, \"top10_faq\": [ {\"q\":\"...\",\"a\":\"...\"} ], \"troubleshooting_runbook\": [ {\"symptom\":\"Özet üretilmiyor\",\"l1_checks\":[\"API key var mı?\",\"internet var mı?\"],\"l2_checks\":[\"AI servis sağlığı\",\"rate limit\"],\"l3_escalate_to\":\"BE team if service down\"} ], \"ticket_taxonomy\": [\"access\",\"billing\",\"bug\",\"howto\",\"feature_request\"], \"service_hours\":\"7/24 for Enterprise, 9-18 weekdays for others\" }",
+        "options":{"systemMessage":"Sorun çözücü, sakin. Sadece JSON.","temperature":0.2,"maxTokens":2000}
+      }, "id":"b7-5","name":"Support - Runbook","type":"@n8n/n8n-nodes-langchain.agent","typeVersion":1.7,"position":[780,400]},
+    { "parameters": {
+        "jsCode": "function p(i){let o=i.json||i; if(typeof o.output==='string'){let s=o.output.replace(/^```json\\s*/i,'').replace(/^```\\s*/,'').replace(/```$/,'').trim();try{o=JSON.parse(s)}catch(e){o={parse_error:e.message,raw:s}}} return o;}\nreturn [{json:{request_id:$('Normalize').first().json.request_id,customer_success:{head:p($('Head of CS - Strateji').first()),csm:p($('CSM - Müşteri İletişimi').first()),support:p($('Support - Runbook').first())},status:'cs_ready'}}];"
+      }, "id":"b7-6","name":"CS Birleştir","type":"n8n-nodes-base.code","typeVersion":2,"position":[1080,300]}
+  ],
+  "connections": {
+    "Start":{"main":[[{"node":"Normalize","type":"main","index":0}]]},
+    "Normalize":{"main":[[{"node":"Head of CS - Strateji","type":"main","index":0}]]},
+    "Head of CS - Strateji":{"main":[[{"node":"CSM - Müşteri İletişimi","type":"main","index":0},{"node":"Support - Runbook","type":"main","index":0}]]},
+    "CSM - Müşteri İletişimi":{"main":[[{"node":"CS Birleştir","type":"main","index":0}]]},
+    "Support - Runbook":{"main":[[{"node":"CS Birleştir","type":"main","index":0}]]}
+  },
+  "settings":{"executionOrder":"v1"}
+}

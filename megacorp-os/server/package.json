@@ -1,0 +1,14 @@
+{
+  "name": "megacorp-os-gateway",
+  "version": "3.0.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "Express 5.2.1 API Gateway for MEGACORP-AI OS — global async error handler, rate-limit, n8n/LangGraph state bridge.",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "express": "5.2.1"
+  }
+}

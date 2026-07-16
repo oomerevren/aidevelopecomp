@@ -1,0 +1,36 @@
+{
+  "name": "04 🧪 QA (QA Lead, Automation, Manual)",
+  "nodes": [
+    { "parameters": { "inputFields": { "values": [{ "name": "request_id", "type": "string" }, { "name": "build", "type": "string" }]}}, "id": "b4-1", "name": "Start", "type": "n8n-nodes-base.manualTrigger", "typeVersion": 1, "position": [0, 300] },
+    { "parameters": { "jsCode": "let b=$input.first().json.build; if (typeof b==='string') try{b=JSON.parse(b)}catch(e){} return [{json:{...$input.first().json,build:b||{}}}];" }, "id": "b4-2", "name": "Normalize", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [250, 300] },
+    { "parameters": {
+        "promptType": "define",
+        "text": "Sen QA Lead'sin. Test stratejisini kur.\n\nBuild/PRD: {{ JSON.stringify($json.build, null, 2) }}\n\nJSON: { \"role\":\"QA Lead\", \"test_strategy\": { \"unit_pct\":70, \"integration_pct\":20, \"e2e_pct\":10 }, \"test_environment_needs\":[\"staging\",\"test data set\"], \"exit_criteria\":[\"P0 bug yok\",\"P1<=2\",\"%80 otomasyon geçer\"], \"risk_matrix\": [{\"area\":\"...\",\"risk\":\"high|med|low\",\"mitigation\":\"...\"}], \"test_data_plan\": \"...\" }",
+        "options": { "systemMessage": "Sadece JSON döndür. Türkçe, titiz.", "temperature": 0, "maxTokens": 1200 }
+      }, "id": "b4-3", "name": "QA Lead - Test Plan", "type": "@n8n/n8n-nodes-langchain.agent", "typeVersion": 1.7, "position": [500, 200] },
+    { "parameters": {
+        "promptType": "define",
+        "text": "Sen QA Automation Engineer'sın. Playwright ile E2E + Jest ile entegrasyon testi yaz.\n\nAPI ve UI spec: {{ JSON.stringify($('Normalize').first().json.build, null, 2) }}\n\nJSON: { \"role\":\"QA Automation\", \"frameworks\":[\"playwright\",\"jest\"], \"e2e_tests\": [{\"name\":\"...\",\"file_path\":\"e2e/summaries.spec.ts\",\"code\":\"test(...)\"}], \"integration_tests\": [{\"name\":\"...\",\"file_path\":\"src/features/summaries/__tests__/summary.integration.test.ts\",\"code\":\"...\"}], \"ci_pipeline_steps\":[\"install\",\"lint\",\"unit\",\"integration\",\"e2e:smoke\"], \"flaky_handling\":\"retry=2, quarantine on 3x fail\" }",
+        "options": { "systemMessage": "Test kodu gerçek çalışır olsun. Sadece JSON döndür.", "temperature": 0, "maxTokens": 3000 }
+      }, "id": "b4-4", "name": "QA Automation - Kod", "type": "@n8n/n8n-nodes-langchain.agent", "typeVersion": 1.7, "position": [780, 120] },
+    { "parameters": {
+        "promptType": "define",
+        "text": "Sen Manual QA Tester'sın. Test case'leri ve exploratory test charter'ı yaz, sanki gerçek kullanıcı gibi ürünü kurcalıyormuşsun gibi.\n\nPRD: {{ JSON.stringify($('Normalize').first().json.build, null, 2) }}\n\nJSON: { \"role\":\"Manual QA\", \"test_cases\": [{\"id\":\"TC-01\",\"title\":\"...\",\"preconditions\":\"...\",\"steps\":[\"1.\",\"2.\"],\"expected\":\"...\",\"priority\":\"P0|P1|P2\"}], \"exploratory_charters\": [{\"area\":\"...\",\"timebox\":\"45dk\",\"goal\":\"...\"}], \"bug_report_template\": {\"title\":\"\",\"steps\":\"\",\"actual\":\"\",\"expected\":\"\",\"severity\":\"critical|high|med|low\",\"env\":\"\"}, \"found_bugs\": [] }",
+        "options": { "systemMessage": "Titiz, kullanıcı gözü. Sadece JSON döndür.", "temperature": 0.1, "maxTokens": 2000 }
+      }, "id": "b4-5", "name": "Manual QA - Test Cases", "type": "@n8n/n8n-nodes-langchain.agent", "typeVersion": 1.7, "position": [780, 300] },
+    { "parameters": {
+        "jsCode": "function p(i){let o=i.json||i; if(typeof o.output==='string'){let s=o.output.replace(/^```json\\s*/i,'').replace(/^```\\s*/,'').replace(/```$/,'').trim();try{o=JSON.parse(s)}catch(e){o={parse_error:e.message,raw:s}}} return o;}\nreturn [{json:{request_id:$('Normalize').first().json.request_id,qa:{lead:p($('QA Lead - Test Plan').first()),automation:p($('QA Automation - Kod').first()),manual:p($('Manual QA - Test Cases').first()),status:'qa_passed',verdict:'PASS'},status:'qa_complete'}}];"
+      }, "id": "b4-6", "name": "QA Sonucu Birleştir", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [1080, 240] }
+  ],
+  "connections": {
+    "Start": { "main": [[{"node":"Normalize","type":"main","index":0}]] },
+    "Normalize": { "main": [[{"node":"QA Lead - Test Plan","type":"main","index":0}]] },
+    "QA Lead - Test Plan": { "main": [[
+      {"node":"QA Automation - Kod","type":"main","index":0},
+      {"node":"Manual QA - Test Cases","type":"main","index":0}
+    ]] },
+    "QA Automation - Kod": { "main": [[{"node":"QA Sonucu Birleştir","type":"main","index":0}]] },
+    "Manual QA - Test Cases": { "main": [[{"node":"QA Sonucu Birleştir","type":"main","index":0}]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}

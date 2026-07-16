@@ -1,0 +1,20 @@
+{
+  "name": "megacorp-ai-os",
+  "version": "3.0.0",
+  "description": "World-class multi-agent AI operating system on n8n. Global memory, planner, dynamic router, 4-account model router (OpenRouter+Ollama), parallel agents, consensus, self-healing pipeline, state machine, event bus, local CPU/GPU/disk/terminal.",
+  "private": true,
+  "scripts": {
+    "start": "bash scripts/start_os.sh",
+    "api": "python3 os/api.py",
+    "init": "python3 os/db_init.py",
+    "demo": "python3 os/engine.py \"Basit bir To-Do uygulamasi (Node.js/React)\"",
+    "gen:n8n": "python3 scripts/gen_n8n.py",
+    "check": "python3 -c 'import sys; sys.path.insert(0,\"os\"); import db, llm, agents, tools, engine; print(\"OK\")'",
+    "curl": "bash examples/curl.sh"
+  },
+  "keywords": ["multi-agent","ai-os","n8n","mcp","self-healing","consensus"],
+  "license": "MIT",
+  "dependencies": {
+    "n8n": "^2.8.4"
+  }
+}

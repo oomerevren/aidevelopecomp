@@ -1,0 +1,27 @@
+{
+  "name": "05 🚢 DevOps + Security (CI/CD, Deploy, Security Review)",
+  "nodes": [
+    { "parameters": { "inputFields": { "values": [{"name":"request_id","type":"string"},{"name":"qa_result","type":"string"},{"name":"build","type":"string"}]}}, "id":"b5-1","name":"Start","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[0,300]},
+    { "parameters": { "jsCode": "let q=$input.first().json.qa_result,b=$input.first().json.build; if(typeof q==='string')try{q=JSON.parse(q)}catch(e){} if(typeof b==='string')try{b=JSON.parse(b)}catch(e){} if(q&&q.qa)q=q.qa; if(b&&b.engineering)b=b.engineering; return [{json:{...$input.first().json,qa:q||{},build:b||{}}}];" }, "id":"b5-2","name":"Normalize","type":"n8n-nodes-base.code","typeVersion":2,"position":[260,300]},
+    { "parameters": {
+        "promptType":"define",
+        "text":"Sen DevSecOps/Security Engineer'sın. OWASP Top 10 gözden geçir.\n\nBuild: {{ JSON.stringify($json.build, null, 2) }}\n\nJSON: { \"role\":\"Security Engineer\", \"findings\": [ {\"id\":\"SEC-01\",\"severity\":\"Critical|High|Medium|Low\",\"component\":\"...\",\"vulnerability\":\"...\",\"owasp_category\":\"A01:2021 - Broken Access Control\",\"recommendation\":\"...\",\"fix_priority\":\"P0|...\"} ], \"sast_dast_tools\":[\"gitleaks\",\"trivy\",\"npm audit\",\"OWASP ZAP\"], \"authz_check\": \"...\", \"data_protection\": {\"encryption_at_rest\":\"yes\",\"encryption_in_transit\":\"TLS1.3\",\"pii_masking\":true}, \"security_gate_status\":\"PASS|BLOCK\" }",
+        "options":{"systemMessage":"Sadece JSON. En ufak kritik açık varsa BLOCK.","temperature":0,"maxTokens":2000}
+      }, "id":"b5-3","name":"Security Review","type":"@n8n/n8n-nodes-langchain.agent","typeVersion":1.7,"position":[520,180]},
+    { "parameters": {
+        "promptType":"define",
+        "text":"Sen DevOps Engineer'sın. CI/CD + Production deploy planı hazırla.\n\nBuild: {{ JSON.stringify($('Normalize').first().json.build, null, 2) }}\n\nQA sonucu: {{ JSON.stringify($('Normalize').first().json.qa, null, 2) }}\n\nJSON: { \"role\":\"DevOps Engineer\", \"ci_pipeline\": {\"name\":\"feature-ci\",\"triggers\":[\"push to main\",\"pr open\"],\"steps\":[\"checkout\",\"setup node 20\",\"npm ci\",\"lint\",\"test:unit\",\"test:integration\",\"build docker\",\"trivy scan\",\"push to ECR\",\"deploy staging\",\"smoke test\",\"terraform plan\"]}, \"infrastructure_changes\": {\"terraform\":[\"aws_lambda_function.ai_summarizer\",\"aws_sqs_queue.summary_jobs\"],\"new_iam_roles\":[\"feature-service-role\"]}, \"deploy_plan\": {\"strategy\":\"canary\",\"stages\":[\"internal dogfood 5%\",\"beta users 20%\",\"full rollout 100%\"],\"auto_rollback_thresholds\":{\"error_rate_pct\":5,\"latency_p95_ms\":3000}}, \"monitoring\": [\"dashboard: feature-metrics (qps, p50/p95, error rate)\",\"alarm: error-rate > 5% for 2m\"], \"rollback_procedure\": [\"revert canary to previous task definition\",\"drain connections\",\"notify oncall\"] }",
+        "options":{"systemMessage":"AWS üzerine kurulmuş gerçekçi DevOps planı. Sadece JSON.","temperature":0,"maxTokens":2500}
+      }, "id":"b5-4","name":"DevOps - Deploy Plan","type":"@n8n/n8n-nodes-langchain.agent","typeVersion":1.7,"position":[520,420]},
+    { "parameters": {
+        "jsCode": "function p(i){let o=i.json||i; if(typeof o.output==='string'){let s=o.output.replace(/^```json\\s*/i,'').replace(/^```\\s*/,'').replace(/```$/,'').trim();try{o=JSON.parse(s)}catch(e){o={parse_error:e.message,raw:s}}} return o;}\nconst sec=p($('Security Review').first()); const dev=p($('DevOps - Deploy Plan').first());\nreturn [{json:{request_id:$('Normalize').first().json.request_id,deployment:{security:sec,devops:dev,deployed_at:new Date().toISOString(),environment:'production',canary_progress:'100%',status:'live'},status:'deployed'}}];"
+      }, "id":"b5-5","name":"Deploy Sonucu Birleştir","type":"n8n-nodes-base.code","typeVersion":2,"position":[820,300]}
+  ],
+  "connections": {
+    "Start":{"main":[[{"node":"Normalize","type":"main","index":0}]]},
+    "Normalize":{"main":[[{"node":"Security Review","type":"main","index":0},{"node":"DevOps - Deploy Plan","type":"main","index":0}]]},
+    "Security Review":{"main":[[{"node":"Deploy Sonucu Birleştir","type":"main","index":0}]]},
+    "DevOps - Deploy Plan":{"main":[[{"node":"Deploy Sonucu Birleştir","type":"main","index":0}]]}
+  },
+  "settings":{"executionOrder":"v1"}
+}

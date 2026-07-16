@@ -1,0 +1,838 @@
+{
+  "generated_at": "2026-07-15T21:36:59.158Z",
+  "total_workflows": 101,
+  "departments": {
+    "orchestrator": 2,
+    "clevel": 10,
+    "product": 7,
+    "design": 5,
+    "engineering": 10,
+    "ai_ml": 5,
+    "data": 4,
+    "qa": 5,
+    "devops": 5,
+    "security": 3,
+    "sre": 4,
+    "gtm": 6,
+    "sales": 4,
+    "customer_success": 5,
+    "hr": 3,
+    "legal": 3,
+    "finance": 3,
+    "office": 2,
+    "innovation": 3,
+    "platform": 4,
+    "self_heal": 5,
+    "feedback": 3
+  },
+  "workflows": [
+    {
+      "id": "00_master",
+      "name": "00 🧠 MASTER — Founder Command Center",
+      "department": "orchestrator",
+      "trigger": "webhook",
+      "active": true,
+      "output": "00_master/command.json"
+    },
+    {
+      "id": "01_pipeline",
+      "name": "01 ⚙️ Master Pipeline Planner",
+      "department": "orchestrator",
+      "trigger": "execute",
+      "active": false,
+      "output": "00_master/pipeline_plan.json"
+    },
+    {
+      "id": "10_strategy",
+      "name": "10 🏛️ C-Level Strateji Konseyi",
+      "department": "clevel",
+      "trigger": "execute",
+      "active": false,
+      "output": "10_clevel/10_strategy.json"
+    },
+    {
+      "id": "11_investment",
+      "name": "11 💰 Yatırım/Kaynak Onayı",
+      "department": "clevel",
+      "trigger": "execute",
+      "active": false,
+      "output": "10_clevel/investment.json"
+    },
+    {
+      "id": "12_roadmap",
+      "name": "12 🗺️ Çeyreklik Roadmap",
+      "department": "clevel",
+      "trigger": "execute",
+      "active": false,
+      "output": "10_clevel/12_roadmap.json"
+    },
+    {
+      "id": "13_architecture_board",
+      "name": "13 🏗️ Architecture Review Board",
+      "department": "clevel",
+      "trigger": "execute",
+      "active": false,
+      "output": "10_clevel/13_architecture_board.json"
+    },
+    {
+      "id": "14_risk_review",
+      "name": "14 ⚠️ Risk Review Council",
+      "department": "clevel",
+      "trigger": "execute",
+      "active": false,
+      "output": "10_clevel/14_risk_review.json"
+    },
+    {
+      "id": "15_budget",
+      "name": "15 💵 Bütçe & KPI",
+      "department": "clevel",
+      "trigger": "execute",
+      "active": false,
+      "output": "10_clevel/15_budget.json"
+    },
+    {
+      "id": "16_pricing",
+      "name": "16 💲 Fiyatlandırma Stratejisi",
+      "department": "clevel",
+      "trigger": "execute",
+      "active": false,
+      "output": "10_clevel/16_pricing.json"
+    },
+    {
+      "id": "17_exec_comms",
+      "name": "17 📣 Şirket Duyurusu",
+      "department": "clevel",
+      "trigger": "execute",
+      "active": false,
+      "output": "10_clevel/17_exec_comms.json"
+    },
+    {
+      "id": "18_legal_compliance",
+      "name": "18 ⚖️ Hukuk & Uyum",
+      "department": "clevel",
+      "trigger": "execute",
+      "active": false,
+      "output": "10_clevel/18_legal_compliance.json"
+    },
+    {
+      "id": "19_go_no_go",
+      "name": "19 ✅ Go/No-Go",
+      "department": "clevel",
+      "trigger": "execute",
+      "active": false,
+      "output": "10_clevel/19_go_no_go.json"
+    },
+    {
+      "id": "20_prd",
+      "name": "20 📄 PRD Yazımı",
+      "department": "product",
+      "trigger": "execute",
+      "active": false,
+      "output": "20_product/20_prd.json"
+    },
+    {
+      "id": "21_prd_review",
+      "name": "21 🔍 PRD Review",
+      "department": "product",
+      "trigger": "execute",
+      "active": false,
+      "output": "20_product/21_prd_review.json"
+    },
+    {
+      "id": "22_user_research",
+      "name": "22 🧑‍🔬 Kullanıcı Araştırması",
+      "department": "product",
+      "trigger": "execute",
+      "active": false,
+      "output": "20_product/22_user_research.json"
+    },
+    {
+      "id": "23_metrics",
+      "name": "23 📊 Başarı Metrikleri",
+      "department": "product",
+      "trigger": "execute",
+      "active": false,
+      "output": "20_product/23_metrics.json"
+    },
+    {
+      "id": "24_roadmap_squad",
+      "name": "24 🗂️ Squad Atama & Sprint",
+      "department": "product",
+      "trigger": "execute",
+      "active": false,
+      "output": "20_product/24_roadmap_squad.json"
+    },
+    {
+      "id": "25_jobs_to_be_done",
+      "name": "25 🎯 JTBD & User Story",
+      "department": "product",
+      "trigger": "execute",
+      "active": false,
+      "output": "20_product/user_stories.json"
+    },
+    {
+      "id": "26_prd_signoff",
+      "name": "26 ✍️ PRD CPO Onayı",
+      "department": "product",
+      "trigger": "execute",
+      "active": false,
+      "output": "20_product/prd_signed.json"
+    },
+    {
+      "id": "30_design_system",
+      "name": "30 🎨 Tasarım Sistemi",
+      "department": "design",
+      "trigger": "execute",
+      "active": false,
+      "output": "30_design/30_design_system.json"
+    },
+    {
+      "id": "31_wireframes",
+      "name": "31 📐 Wireframe & Akış",
+      "department": "design",
+      "trigger": "execute",
+      "active": false,
+      "output": "30_design/31_wireframes.json"
+    },
+    {
+      "id": "32_hifi_design",
+      "name": "32 🖼️ High-Fidelity Figma",
+      "department": "design",
+      "trigger": "execute",
+      "active": false,
+      "output": "30_design/32_hifi_design.json"
+    },
+    {
+      "id": "33_a11y_design",
+      "name": "33 ♿ Accessibility Denetimi",
+      "department": "design",
+      "trigger": "execute",
+      "active": false,
+      "output": "30_design/33_a11y_design.json"
+    },
+    {
+      "id": "34_design_review",
+      "name": "34 👀 Design Critique",
+      "department": "design",
+      "trigger": "execute",
+      "active": false,
+      "output": "30_design/34_design_review.json"
+    },
+    {
+      "id": "40_tech_spec",
+      "name": "40 📐 Teknik Şartname",
+      "department": "engineering",
+      "trigger": "execute",
+      "active": false,
+      "output": "40_engineering/40_tech_spec.json"
+    },
+    {
+      "id": "41_task_breakdown",
+      "name": "41 🔨 Task Breakdown",
+      "department": "engineering",
+      "trigger": "execute",
+      "active": false,
+      "output": "40_engineering/41_task_breakdown.json"
+    },
+    {
+      "id": "42_backend_impl",
+      "name": "42 ⚙️ Backend (Node/TS)",
+      "department": "engineering",
+      "trigger": "execute",
+      "active": false,
+      "output": "40_engineering/42_backend_impl.json"
+    },
+    {
+      "id": "43_frontend_impl",
+      "name": "43 🖥️ Frontend (React/TS)",
+      "department": "engineering",
+      "trigger": "execute",
+      "active": false,
+      "output": "40_engineering/43_frontend_impl.json"
+    },
+    {
+      "id": "44_mobile_impl",
+      "name": "44 📱 Mobile (RN/iOS/Android)",
+      "department": "engineering",
+      "trigger": "execute",
+      "active": false,
+      "output": "40_engineering/44_mobile_impl.json"
+    },
+    {
+      "id": "45_api_contract",
+      "name": "45 🔌 API Sözleşmesi & OpenAPI",
+      "department": "engineering",
+      "trigger": "execute",
+      "active": false,
+      "output": "40_engineering/45_api_contract.json"
+    },
+    {
+      "id": "46_database",
+      "name": "46 🗄️ DB Şema & Migration",
+      "department": "engineering",
+      "trigger": "execute",
+      "active": false,
+      "output": "40_engineering/46_database.json"
+    },
+    {
+      "id": "47_code_review",
+      "name": "47 👀 Senior Code Review",
+      "department": "engineering",
+      "trigger": "execute",
+      "active": false,
+      "output": "40_engineering/47_code_review.json"
+    },
+    {
+      "id": "48_integration",
+      "name": "48 🔗 Sistem Entegrasyonu",
+      "department": "engineering",
+      "trigger": "execute",
+      "active": false,
+      "output": "40_engineering/48_integration.json"
+    },
+    {
+      "id": "49_build_verify",
+      "name": "49 🏗️ Build & Lint Verify",
+      "department": "engineering",
+      "trigger": "execute",
+      "active": false,
+      "output": "40_engineering/49_build_verify.json"
+    },
+    {
+      "id": "50_ai_design",
+      "name": "50 🧠 AI/LLM Mimari",
+      "department": "ai_ml",
+      "trigger": "execute",
+      "active": false,
+      "output": "45_ai/50_ai_design.json"
+    },
+    {
+      "id": "51_rag",
+      "name": "51 📚 RAG / Vectör DB",
+      "department": "ai_ml",
+      "trigger": "execute",
+      "active": false,
+      "output": "45_ai/51_rag.json"
+    },
+    {
+      "id": "52_prompts",
+      "name": "52 📝 Prompt Engineering & Eval",
+      "department": "ai_ml",
+      "trigger": "execute",
+      "active": false,
+      "output": "45_ai/52_prompts.json"
+    },
+    {
+      "id": "53_eval",
+      "name": "53 📊 Model Evaluation",
+      "department": "ai_ml",
+      "trigger": "execute",
+      "active": false,
+      "output": "45_ai/53_eval.json"
+    },
+    {
+      "id": "54_finetune",
+      "name": "54 🔧 Fine-tune / GPU Job",
+      "department": "ai_ml",
+      "trigger": "execute",
+      "active": false,
+      "output": "45_ai/54_finetune.json"
+    },
+    {
+      "id": "55_tracking_plan",
+      "name": "55 📈 Tracking Plan",
+      "department": "data",
+      "trigger": "execute",
+      "active": false,
+      "output": "47_data/55_tracking_plan.json"
+    },
+    {
+      "id": "56_etl",
+      "name": "56 🛠️ ETL/ELT (dbt/Airflow)",
+      "department": "data",
+      "trigger": "execute",
+      "active": false,
+      "output": "47_data/56_etl.json"
+    },
+    {
+      "id": "57_dashboard",
+      "name": "57 📊 BI Dashboard",
+      "department": "data",
+      "trigger": "execute",
+      "active": false,
+      "output": "47_data/57_dashboard.json"
+    },
+    {
+      "id": "58_ab_test",
+      "name": "58 🧪 A/B Test Dizaynı",
+      "department": "data",
+      "trigger": "execute",
+      "active": false,
+      "output": "47_data/58_ab_test.json"
+    },
+    {
+      "id": "60_test_strategy",
+      "name": "60 🎯 QA Test Stratejisi",
+      "department": "qa",
+      "trigger": "execute",
+      "active": false,
+      "output": "50_qa/60_test_strategy.json"
+    },
+    {
+      "id": "61_unit_tests",
+      "name": "61 🧪 Unit Test",
+      "department": "qa",
+      "trigger": "execute",
+      "active": false,
+      "output": "50_qa/61_unit_tests.json"
+    },
+    {
+      "id": "62_e2e_tests",
+      "name": "62 🎮 E2E (Playwright)",
+      "department": "qa",
+      "trigger": "execute",
+      "active": false,
+      "output": "50_qa/62_e2e_tests.json"
+    },
+    {
+      "id": "63_manual",
+      "name": "63 🕵️ Manuel & Exploratory",
+      "department": "qa",
+      "trigger": "execute",
+      "active": false,
+      "output": "50_qa/63_manual.json"
+    },
+    {
+      "id": "64_perf",
+      "name": "64 ⚡ Performans & Load Test",
+      "department": "qa",
+      "trigger": "execute",
+      "active": false,
+      "output": "50_qa/64_perf.json"
+    },
+    {
+      "id": "70_ci",
+      "name": "70 🔁 CI Pipeline",
+      "department": "devops",
+      "trigger": "execute",
+      "active": false,
+      "output": "55_devops/70_ci.json"
+    },
+    {
+      "id": "71_infra",
+      "name": "71 ☁️ Infra as Code",
+      "department": "devops",
+      "trigger": "execute",
+      "active": false,
+      "output": "55_devops/71_infra.json"
+    },
+    {
+      "id": "72_deploy",
+      "name": "72 🚀 Staging→Production Deploy",
+      "department": "devops",
+      "trigger": "execute",
+      "active": false,
+      "output": "55_devops/72_deploy.json"
+    },
+    {
+      "id": "73_monitoring",
+      "name": "73 📈 Monitoring & Alerting",
+      "department": "devops",
+      "trigger": "execute",
+      "active": false,
+      "output": "55_devops/73_monitoring.json"
+    },
+    {
+      "id": "74_release_notes",
+      "name": "74 📝 Release Notes",
+      "department": "devops",
+      "trigger": "execute",
+      "active": false,
+      "output": "55_devops/74_release_notes.json"
+    },
+    {
+      "id": "80_threat_model",
+      "name": "80 🔒 Threat Model (STRIDE)",
+      "department": "security",
+      "trigger": "execute",
+      "active": false,
+      "output": "57_security/80_threat_model.json"
+    },
+    {
+      "id": "81_sast_dast",
+      "name": "81 🛡️ SAST/DAST/SCA",
+      "department": "security",
+      "trigger": "execute",
+      "active": false,
+      "output": "57_security/81_sast_dast.json"
+    },
+    {
+      "id": "82_pentest",
+      "name": "82 🕵️‍♂️ Penetrasyon Testi",
+      "department": "security",
+      "trigger": "execute",
+      "active": false,
+      "output": "57_security/82_pentest.json"
+    },
+    {
+      "id": "85_slo",
+      "name": "85 🎯 SLO/SLI Tanımı",
+      "department": "sre",
+      "trigger": "execute",
+      "active": false,
+      "output": "59_sre/85_slo.json"
+    },
+    {
+      "id": "86_incident_runbook",
+      "name": "86 🚨 Incident Runbook",
+      "department": "sre",
+      "trigger": "execute",
+      "active": false,
+      "output": "59_sre/86_incident_runbook.json"
+    },
+    {
+      "id": "87_chaos",
+      "name": "87 💥 Chaos Senaryoları",
+      "department": "sre",
+      "trigger": "execute",
+      "active": false,
+      "output": "59_sre/87_chaos.json"
+    },
+    {
+      "id": "88_postmortem",
+      "name": "88 📋 Postmortem Template",
+      "department": "sre",
+      "trigger": "execute",
+      "active": false,
+      "output": "59_sre/88_postmortem.json"
+    },
+    {
+      "id": "90_gtm_strategy",
+      "name": "90 📣 GTM Stratejisi",
+      "department": "gtm",
+      "trigger": "execute",
+      "active": false,
+      "output": "60_gtm/90_gtm_strategy.json"
+    },
+    {
+      "id": "91_positioning",
+      "name": "91 🎯 Konumlandırma & Mesaj",
+      "department": "gtm",
+      "trigger": "execute",
+      "active": false,
+      "output": "60_gtm/91_positioning.json"
+    },
+    {
+      "id": "92_paid_ads",
+      "name": "92 💰 Paid Ads",
+      "department": "gtm",
+      "trigger": "execute",
+      "active": false,
+      "output": "60_gtm/92_paid_ads.json"
+    },
+    {
+      "id": "93_content_seo",
+      "name": "93 📝 İçerik & SEO",
+      "department": "gtm",
+      "trigger": "execute",
+      "active": false,
+      "output": "60_gtm/93_content_seo.json"
+    },
+    {
+      "id": "94_social",
+      "name": "94 📱 Sosyal & Video",
+      "department": "gtm",
+      "trigger": "execute",
+      "active": false,
+      "output": "60_gtm/94_social.json"
+    },
+    {
+      "id": "95_pr_launch",
+      "name": "95 📰 PR & Lansman",
+      "department": "gtm",
+      "trigger": "execute",
+      "active": false,
+      "output": "60_gtm/95_pr_launch.json"
+    },
+    {
+      "id": "100_sales_playbook",
+      "name": "100 📕 Satış Playbook",
+      "department": "sales",
+      "trigger": "execute",
+      "active": false,
+      "output": "65_sales/100_sales_playbook.json"
+    },
+    {
+      "id": "101_pitch_deck",
+      "name": "101 🎤 Pitch Deck & Demo",
+      "department": "sales",
+      "trigger": "execute",
+      "active": false,
+      "output": "65_sales/101_pitch_deck.json"
+    },
+    {
+      "id": "102_outbound",
+      "name": "102 📧 Outbound Cadence",
+      "department": "sales",
+      "trigger": "execute",
+      "active": false,
+      "output": "65_sales/102_outbound.json"
+    },
+    {
+      "id": "103_partnerships",
+      "name": "103 🤝 Partner Stratejisi",
+      "department": "sales",
+      "trigger": "execute",
+      "active": false,
+      "output": "65_sales/103_partnerships.json"
+    },
+    {
+      "id": "110_onboarding",
+      "name": "110 🎒 Müşteri Onboarding",
+      "department": "customer_success",
+      "trigger": "execute",
+      "active": false,
+      "output": "70_customer_success/110_onboarding.json"
+    },
+    {
+      "id": "111_docs_help",
+      "name": "111 📚 Help Center & Docs",
+      "department": "customer_success",
+      "trigger": "execute",
+      "active": false,
+      "output": "70_customer_success/111_docs_help.json"
+    },
+    {
+      "id": "112_support_runbook",
+      "name": "112 🛟 Destek Runbook",
+      "department": "customer_success",
+      "trigger": "execute",
+      "active": false,
+      "output": "70_customer_success/112_support_runbook.json"
+    },
+    {
+      "id": "113_retention",
+      "name": "113 ♻️ Retention & NPS",
+      "department": "customer_success",
+      "trigger": "execute",
+      "active": false,
+      "output": "70_customer_success/113_retention.json"
+    },
+    {
+      "id": "114_esc_management",
+      "name": "114 📞 Escalation & Şikayet",
+      "department": "customer_success",
+      "trigger": "execute",
+      "active": false,
+      "output": "70_customer_success/114_esc_management.json"
+    },
+    {
+      "id": "120_hiring_plan",
+      "name": "120 👥 İşe Alım Planı & JD",
+      "department": "hr",
+      "trigger": "execute",
+      "active": false,
+      "output": "75_hr/120_hiring_plan.json"
+    },
+    {
+      "id": "121_onboarding_internal",
+      "name": "121 🎓 İç Oryantasyon & L&D",
+      "department": "hr",
+      "trigger": "execute",
+      "active": false,
+      "output": "75_hr/121_onboarding_internal.json"
+    },
+    {
+      "id": "122_perf_review",
+      "name": "122 📊 Performans Değerlendirme",
+      "department": "hr",
+      "trigger": "execute",
+      "active": false,
+      "output": "75_hr/122_perf_review.json"
+    },
+    {
+      "id": "130_tos_pp",
+      "name": "130 📜 KVKK/GDPR Şartlar & Gizlilik",
+      "department": "legal",
+      "trigger": "execute",
+      "active": false,
+      "output": "78_legal/130_tos_pp.json"
+    },
+    {
+      "id": "131_contracts",
+      "name": "131 📄 Müşteri/Partner Sözleşmeleri",
+      "department": "legal",
+      "trigger": "execute",
+      "active": false,
+      "output": "78_legal/131_contracts.json"
+    },
+    {
+      "id": "132_ip",
+      "name": "132 ®️ Fikri Mülkiyet",
+      "department": "legal",
+      "trigger": "execute",
+      "active": false,
+      "output": "78_legal/132_ip.json"
+    },
+    {
+      "id": "140_budget_detail",
+      "name": "140 💼 Detaylı Bütçe",
+      "department": "finance",
+      "trigger": "execute",
+      "active": false,
+      "output": "80_finance/140_budget_detail.json"
+    },
+    {
+      "id": "141_pricing_model",
+      "name": "141 🏷️ Fiyat Modeli",
+      "department": "finance",
+      "trigger": "execute",
+      "active": false,
+      "output": "80_finance/141_pricing_model.json"
+    },
+    {
+      "id": "142_forecast",
+      "name": "142 📈 Gelir/Gider Tahmini",
+      "department": "finance",
+      "trigger": "execute",
+      "active": false,
+      "output": "80_finance/142_forecast.json"
+    },
+    {
+      "id": "150_launch_event",
+      "name": "150 🎉 Lansman Kutlaması",
+      "department": "office",
+      "trigger": "execute",
+      "active": false,
+      "output": "82_office/150_launch_event.json"
+    },
+    {
+      "id": "151_ops_checklist",
+      "name": "151 ✅ Operasyon Checklist",
+      "department": "office",
+      "trigger": "execute",
+      "active": false,
+      "output": "82_office/151_ops_checklist.json"
+    },
+    {
+      "id": "155_tech_radar",
+      "name": "155 🔭 Teknoloji Radarı",
+      "department": "innovation",
+      "trigger": "execute",
+      "active": false,
+      "output": "85_innovation/155_tech_radar.json"
+    },
+    {
+      "id": "156_horizon",
+      "name": "156 🌅 Horizon 2/3 AR-GE",
+      "department": "innovation",
+      "trigger": "execute",
+      "active": false,
+      "output": "85_innovation/156_horizon.json"
+    },
+    {
+      "id": "157_dev_ecosystem",
+      "name": "157 🌐 Developer Ekosistemi",
+      "department": "innovation",
+      "trigger": "execute",
+      "active": false,
+      "output": "85_innovation/157_dev_ecosystem.json"
+    },
+    {
+      "id": "165_i18n",
+      "name": "165 🌍 i18n/Lokalizasyon",
+      "department": "platform",
+      "trigger": "execute",
+      "active": false,
+      "output": "88_platform/165_i18n.json"
+    },
+    {
+      "id": "166_docs_site",
+      "name": "166 📖 Dokümantasyon Sitesi",
+      "department": "platform",
+      "trigger": "execute",
+      "active": false,
+      "output": "88_platform/166_docs_site.json"
+    },
+    {
+      "id": "167_sdk",
+      "name": "167 🔧 SDK Oluşturma",
+      "department": "platform",
+      "trigger": "execute",
+      "active": false,
+      "output": "88_platform/167_sdk.json"
+    },
+    {
+      "id": "168_status_page",
+      "name": "168 🟢 Status Page",
+      "department": "platform",
+      "trigger": "execute",
+      "active": false,
+      "output": "88_platform/168_status_page.json"
+    },
+    {
+      "id": "175_error_detect",
+      "name": "175 🩺 Hata & Kalite Dedektörü",
+      "department": "self_heal",
+      "trigger": "execute",
+      "active": false,
+      "output": "90_selfheal/errors.json"
+    },
+    {
+      "id": "176_auto_fix",
+      "name": "176 🔧 Otomatik Fix Üretici",
+      "department": "self_heal",
+      "trigger": "execute",
+      "active": false,
+      "output": "90_selfheal/fix.json"
+    },
+    {
+      "id": "177_regression_scan",
+      "name": "177 ♻️ Regression Tarayıcı",
+      "department": "self_heal",
+      "trigger": "execute",
+      "active": false,
+      "output": "90_selfheal/regressions.json"
+    },
+    {
+      "id": "178_cost_guard",
+      "name": "178 💸 Maliyet Koruma",
+      "department": "self_heal",
+      "trigger": "execute",
+      "active": false,
+      "output": "90_selfheal/cost.json"
+    },
+    {
+      "id": "179_agent_monitor",
+      "name": "179 👁️ AI Agent Sağlık Monitörü",
+      "department": "self_heal",
+      "trigger": "execute",
+      "active": true,
+      "output": "90_selfheal/agents.json"
+    },
+    {
+      "id": "185_user_feedback",
+      "name": "185 💬 Kullanıcı Geri Bildirimi",
+      "department": "feedback",
+      "trigger": "execute",
+      "active": false,
+      "output": "95_feedback/user.json"
+    },
+    {
+      "id": "186_nps_analysis",
+      "name": "186 📊 NPS & Anket Analizi",
+      "department": "feedback",
+      "trigger": "execute",
+      "active": false,
+      "output": "95_feedback/nps.json"
+    },
+    {
+      "id": "187_loop_back",
+      "name": "187 🔁 Feedback → Product Loop",
+      "department": "feedback",
+      "trigger": "execute",
+      "active": false,
+      "output": "95_feedback/loop.json"
+    }
+  ]
+}

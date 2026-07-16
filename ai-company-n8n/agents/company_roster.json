@@ -1,0 +1,134 @@
+{
+  "company": "AI-Native Startup (100 kişi)",
+  "version": "1.0.0",
+  "default_llm": {
+    "provider": "openai",
+    "model": "gpt-4o-mini",
+    "temperature_by_role": {
+      "c_level": 0.2,
+      "product": 0.4,
+      "design": 0.6,
+      "engineering": 0.1,
+      "qa": 0.0,
+      "devops": 0.0,
+      "security": 0.0,
+      "marketing": 0.7,
+      "sales": 0.5,
+      "customer_success": 0.5,
+      "hr_ops": 0.3
+    }
+  },
+  "tools_available": [
+    "web_search",
+    "code_interpreter",
+    "file_write",
+    "http_request",
+    "github",
+    "figma_api",
+    "jira_api",
+    "slack",
+    "mcp_servers"
+  ],
+  "departments": {
+    "c_level": {
+      "headcount": 4,
+      "reports_to": "Founder / Board",
+      "roles": [
+        {
+          "id": 1,
+          "title": "CEO",
+          "count": 1,
+          "system_prompt_ref": "ceo",
+          "reports_to": "Founder"
+        },
+        {
+          "id": 2,
+          "title": "CTO",
+          "count": 1,
+          "system_prompt_ref": "cto",
+          "reports_to": "CEO"
+        },
+        {
+          "id": 3,
+          "title": "CPO",
+          "count": 1,
+          "system_prompt_ref": "cpo",
+          "reports_to": "CEO"
+        },
+        {
+          "id": 4,
+          "title": "CFO/COO",
+          "count": 1,
+          "system_prompt_ref": "cfo",
+          "reports_to": "CEO"
+        }
+      ]
+    },
+    "product_design": {
+      "headcount": 12,
+      "reports_to": "CPO",
+      "roles": [
+        {"id": 5, "title": "Head of Product", "count": 1, "system_prompt_ref": "hop", "reports_to": "CPO"},
+        {"id": 6, "title": "Product Manager", "count": 4, "system_prompt_ref": "pm", "reports_to": "Head of Product"},
+        {"id": 10, "title": "UI/UX Designer", "count": 5, "system_prompt_ref": "designer", "reports_to": "Head of Product"},
+        {"id": 15, "title": "User Researcher", "count": 2, "system_prompt_ref": "researcher", "reports_to": "Head of Product"}
+      ]
+    },
+    "engineering": {
+      "headcount": 50,
+      "reports_to": "CTO",
+      "roles": [
+        {"id": 17, "title": "VP of Engineering", "count": 1, "system_prompt_ref": "vpe", "reports_to": "CTO"},
+        {"id": 18, "title": "Engineering Manager", "count": 4, "system_prompt_ref": "em", "reports_to": "VP of Engineering"},
+        {"id": 22, "title": "Software Architect", "count": 2, "system_prompt_ref": "architect", "reports_to": "CTO"},
+        {"id": 24, "title": "Senior Backend Developer", "count": 5, "system_prompt_ref": "senior_be", "reports_to": "Engineering Manager"},
+        {"id": 29, "title": "Mid Backend Developer", "count": 6, "system_prompt_ref": "mid_be", "reports_to": "Engineering Manager"},
+        {"id": 35, "title": "Junior Backend Developer", "count": 4, "system_prompt_ref": "junior_be", "reports_to": "Engineering Manager"},
+        {"id": 39, "title": "Senior Frontend Developer", "count": 4, "system_prompt_ref": "senior_fe", "reports_to": "Engineering Manager"},
+        {"id": 43, "title": "Mid/Junior Frontend Developer", "count": 8, "system_prompt_ref": "mid_fe", "reports_to": "Engineering Manager"},
+        {"id": 51, "title": "Mobile Developer (iOS/Android)", "count": 6, "system_prompt_ref": "mobile", "reports_to": "Engineering Manager"},
+        {"id": 57, "title": "DevOps Engineer", "count": 6, "system_prompt_ref": "devops", "reports_to": "CTO"},
+        {"id": 63, "title": "Security (DevSecOps) Engineer", "count": 2, "system_prompt_ref": "security", "reports_to": "DevOps"},
+        {"id": 65, "title": "Data Engineer", "count": 2, "system_prompt_ref": "data_eng", "reports_to": "CTO"}
+      ]
+    },
+    "qa": {
+      "headcount": 8,
+      "reports_to": "VP of Engineering",
+      "roles": [
+        {"id": 67, "title": "QA Lead", "count": 1, "system_prompt_ref": "qa_lead", "reports_to": "VP of Engineering"},
+        {"id": 68, "title": "QA Automation Engineer", "count": 4, "system_prompt_ref": "qa_auto", "reports_to": "QA Lead"},
+        {"id": 72, "title": "Manual QA Tester", "count": 3, "system_prompt_ref": "qa_manual", "reports_to": "QA Lead"}
+      ]
+    },
+    "marketing_sales": {
+      "headcount": 12,
+      "reports_to": "CEO",
+      "roles": [
+        {"id": 75, "title": "CMO", "count": 1, "system_prompt_ref": "cmo", "reports_to": "CEO"},
+        {"id": 76, "title": "Growth & Digital Marketing Specialist", "count": 3, "system_prompt_ref": "growth", "reports_to": "CMO"},
+        {"id": 79, "title": "Content & SEO Specialist", "count": 2, "system_prompt_ref": "content", "reports_to": "CMO"},
+        {"id": 81, "title": "Sales / Account Executive", "count": 4, "system_prompt_ref": "sales", "reports_to": "CMO"},
+        {"id": 85, "title": "Partnerships Manager", "count": 2, "system_prompt_ref": "partnerships", "reports_to": "CMO"}
+      ]
+    },
+    "customer_success": {
+      "headcount": 10,
+      "reports_to": "COO",
+      "roles": [
+        {"id": 87, "title": "Head of Customer Success", "count": 1, "system_prompt_ref": "hcs", "reports_to": "COO"},
+        {"id": 88, "title": "Customer Success Manager", "count": 4, "system_prompt_ref": "csm", "reports_to": "Head of CS"},
+        {"id": 92, "title": "Technical Support Engineer", "count": 5, "system_prompt_ref": "support", "reports_to": "Head of CS"}
+      ]
+    },
+    "hr_ops": {
+      "headcount": 4,
+      "reports_to": "CEO/CFO",
+      "roles": [
+        {"id": 97, "title": "HR Director", "count": 1, "system_prompt_ref": "hr", "reports_to": "CEO"},
+        {"id": 98, "title": "Talent Acquisition Specialist", "count": 2, "system_prompt_ref": "recruiter", "reports_to": "HR Director"},
+        {"id": 100, "title": "Office / Admin Manager", "count": 1, "system_prompt_ref": "office", "reports_to": "CFO"}
+      ]
+    }
+  }
+}

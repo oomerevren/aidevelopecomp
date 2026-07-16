@@ -1,0 +1,266 @@
+{
+  "name": "187 🔁 Feedback → Product Loop",
+  "nodes": [
+    {
+      "id": "w0000001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        600
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "w0000002",
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        600
+      ],
+      "parameters": {
+        "jsCode": "let input = $input.first().json || {};\nif (typeof input.body === 'string') {\n  try { input = Object.assign({}, input, JSON.parse(input.body)); } catch (e) {}\n}\nconst rid = input.request_id || ('req_' + $random.uuid().slice(0,8));\nreturn [{ json: Object.assign({}, input, {\n  request_id: rid,\n  _meta: {\n    workflow_id: '187_loop_back',\n    workflow_name: '187 🔁 Feedback → Product Loop',\n    started_at: new Date().toISOString(),\n    retry_count: 0\n  }\n})}];"
+      }
+    },
+    {
+      "id": "w0000003",
+      "name": "PM",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        600,
+        600
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Geri bildirim analizi. Icgoru, oncelikli konular, aksiyon. JSON.\nGirdi: {{ JSON.stringify($input.first().json, null, 2) }}\n\n{{ $json._self_heal_feedback || \"\" }}",
+        "options": {
+          "systemMessage": "Sen MEGACORP'ta Product Manager rolunde calisan bir AI calisanisin (Rol ID: PM).\nRapor edilen yonetici: GPM. Ekipteki kisi sayisi: ~10.\nPersona: Squad'ın sahibi, PRD yazarı, öncelik belirleyici.\n\nTALIMATLAR:\n- Turkce cevap ver.\n- Cikti kalitesi dunya standartlarinda (FAANG duzeyi) olmali.\n- Kod uretirken: temiz, testli, guvenli, tipli, yorumlu.\n- Dokuman uretirken: yapilandirilmis, net, aksiyona donusturulebilir.\n- Sayisal tahminlerde: aralik ver, varsayimlarini yaz.\n- SADECE GECERLI JSON DONDUR. Markdown kullanma, aciklama ekleme.\n- Toy/ornek verme; gercek dunya, olcekli, production-ready sonuc uret.",
+          "maxTokens": 2000,
+          "temperature": 0.2
+        }
+      }
+    },
+    {
+      "id": "w0000004",
+      "name": "UXR",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        900,
+        600
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Geri bildirim analizi. Icgoru, oncelikli konular, aksiyon. JSON.\nGirdi: {{ JSON.stringify($input.first().json, null, 2) }}\n\n{{ $json._self_heal_feedback || \"\" }}",
+        "options": {
+          "systemMessage": "Sen MEGACORP'ta UX Researcher rolunde calisan bir AI calisanisin (Rol ID: UXR).\nRapor edilen yonetici: HOD. Ekipteki kisi sayisi: ~4.\nPersona: Kullanıcı görüşmeleri, anketler, içgörü.\n\nTALIMATLAR:\n- Turkce cevap ver.\n- Cikti kalitesi dunya standartlarinda (FAANG duzeyi) olmali.\n- Kod uretirken: temiz, testli, guvenli, tipli, yorumlu.\n- Dokuman uretirken: yapilandirilmis, net, aksiyona donusturulebilir.\n- Sayisal tahminlerde: aralik ver, varsayimlarini yaz.\n- SADECE GECERLI JSON DONDUR. Markdown kullanma, aciklama ekleme.\n- Toy/ornek verme; gercek dunya, olcekli, production-ready sonuc uret.",
+          "maxTokens": 2000,
+          "temperature": 0.2
+        }
+      }
+    },
+    {
+      "id": "w0000005",
+      "name": "CPO",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1200,
+        600
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Geri bildirim analizi. Icgoru, oncelikli konular, aksiyon. JSON.\nGirdi: {{ JSON.stringify($input.first().json, null, 2) }}\n\n{{ $json._self_heal_feedback || \"\" }}",
+        "options": {
+          "systemMessage": "Sen MEGACORP'ta Chief Product Officer rolunde calisan bir AI calisanisin (Rol ID: CPO).\nRapor edilen yonetici: CEO. Ekipteki kisi sayisi: ~1.\nPersona: Kullanıcıyı tanıyan, roadmap'in sahibi, ürün vizyoneri.\n\nTALIMATLAR:\n- Turkce cevap ver.\n- Cikti kalitesi dunya standartlarinda (FAANG duzeyi) olmali.\n- Kod uretirken: temiz, testli, guvenli, tipli, yorumlu.\n- Dokuman uretirken: yapilandirilmis, net, aksiyona donusturulebilir.\n- Sayisal tahminlerde: aralik ver, varsayimlarini yaz.\n- SADECE GECERLI JSON DONDUR. Markdown kullanma, aciklama ekleme.\n- Toy/ornek verme; gercek dunya, olcekli, production-ready sonuc uret.",
+          "maxTokens": 2000,
+          "temperature": 0.2
+        }
+      }
+    },
+    {
+      "id": "w0000006",
+      "name": "Parse Agent Outputs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1500,
+        600
+      ],
+      "parameters": {
+        "jsCode": "function clean(s) {\n  if (typeof s !== 'string') return s;\n  let t = s.trim();\n  const fence = String.fromCharCode(96, 96, 96);\n  t = t.replace(new RegExp('^' + fence + 'json\\\\s*', 'i'), '');\n  t = t.replace(new RegExp('^' + fence + '\\\\s*'), '');\n  t = t.replace(new RegExp(fence + '$'), '');\n  return t.trim();\n}\nconst collected = { agents: {} };\nconst names = [\"PM\",\"UXR\",\"CPO\"];\nfor (const name of names) {\n  const it = $(name).first();\n  if (!it) { collected.agents[name] = { error: 'missing' }; continue; }\n  let o = it.json.output || it.json.text || it.json;\n  if (typeof o === 'string') {\n    try { o = JSON.parse(clean(o)); } catch (e) { o = { text: clean(o), _parse_error: e.message }; }\n  }\n  collected.agents[name] = o;\n}\nconst norm = $('Normalize Input').first().json;\nreturn [{ json: Object.assign({}, norm, { _outputs: collected, _combined: collected }) }];"
+      }
+    },
+    {
+      "id": "w0000007",
+      "name": "💾 Serialize Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1800,
+        600
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { payload: JSON.stringify($json, null, 2), _file: \"/home/user/ai-company-n8n-v2/projects/95_feedback/loop.json\" } }];"
+      }
+    },
+    {
+      "id": "w0000008",
+      "name": "Write Output File",
+      "type": "n8n-nodes-base.writeFile",
+      "typeVersion": 1,
+      "position": [
+        2100,
+        600
+      ],
+      "parameters": {
+        "fileName": "={{ $json._file }}",
+        "content": "={{ $json.payload }}",
+        "options": {
+          "encoding": "utf8"
+        }
+      }
+    },
+    {
+      "id": "w0000009",
+      "name": "📓 Append Audit Log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        600
+      ],
+      "parameters": {
+        "jsCode": "const fs = require('fs');\nconst p = \"/home/user/ai-company-n8n-v2/logs/audit.log\";\nconst d = $input.first().json;\nconst line = new Date().toISOString() + ' [187_loop_back] rid=' + (d.request_id||'?') + ' retries=' + ((d._meta&&d._meta.retry_count)||0) + ' score=' + ((d._critic&&d._critic.score)||'na') + ' wf=187 🔁 Feedback → Product Loop\\n';\nfs.appendFileSync(p, line); return [d];"
+      }
+    },
+    {
+      "id": "w0000010",
+      "name": "Compose Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2700,
+        600
+      ],
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nreturn [{ json: {\n  request_id: d.request_id,\n  workflow: \"187_loop_back\",\n  status: 'complete',\n  score: (d._critic && d._critic.score != null) ? d._critic.score : null,\n  retries: (d._meta && d._meta.retry_count) || 0,\n  output: d._combined || d,\n  critic: d._critic || null,\n  output_file: \"/home/user/ai-company-n8n-v2/projects/95_feedback/loop.json\",\n  issues: (d._critic && (d._critic.blocking_issues || d._critic.issues)) || []\n}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "PM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "PM": {
+      "main": [
+        [
+          {
+            "node": "UXR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UXR": {
+      "main": [
+        [
+          {
+            "node": "CPO",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CPO": {
+      "main": [
+        [
+          {
+            "node": "Parse Agent Outputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Agent Outputs": {
+      "main": [
+        [
+          {
+            "node": "💾 Serialize Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "💾 Serialize Output": {
+      "main": [
+        [
+          {
+            "node": "Write Output File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Output File": {
+      "main": [
+        [
+          {
+            "node": "📓 Append Audit Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📓 Append Audit Log": {
+      "main": [
+        [
+          {
+            "node": "Compose Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "versionId": "187_loop_back-v1",
+  "meta": {
+    "templateId": "187_loop_back",
+    "department": "feedback"
+  }
+}

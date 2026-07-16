@@ -1,0 +1,53 @@
+{
+  "name": "04 \ud83d\udcdc Events",
+  "nodes": [
+    {
+      "id": "e64fd2c68601",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "a4ddba44c26c",
+      "name": "Call OS",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        280,
+        200
+      ],
+      "parameters": {
+        "url": "http://127.0.0.1:5679/api/events",
+        "method": "GET",
+        "sendBody": true,
+        "jsonParameters": true,
+        "bodyParametersJson": "{}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Call OS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "versionId": "04-\ud83d\udcdc-Events-v1"
+}

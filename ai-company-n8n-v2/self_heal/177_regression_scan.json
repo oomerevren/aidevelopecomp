@@ -1,0 +1,582 @@
+{
+  "name": "177 ♻️ Regression Tarayıcı",
+  "nodes": [
+    {
+      "id": "w0000001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        600
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "w0000002",
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        600
+      ],
+      "parameters": {
+        "jsCode": "let input = $input.first().json || {};\nif (typeof input.body === 'string') {\n  try { input = Object.assign({}, input, JSON.parse(input.body)); } catch (e) {}\n}\nconst rid = input.request_id || ('req_' + $random.uuid().slice(0,8));\nreturn [{ json: Object.assign({}, input, {\n  request_id: rid,\n  _meta: {\n    workflow_id: '177_regression_scan',\n    workflow_name: '177 ♻️ Regression Tarayıcı',\n    started_at: new Date().toISOString(),\n    retry_count: 0\n  }\n})}];"
+      }
+    },
+    {
+      "id": "w0000003",
+      "name": "Run: df -h | head -5",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        600,
+        200
+      ],
+      "parameters": {
+        "command": "df -h | head -5",
+        "options": {
+          "cwd": "/home/user/ai-company-n8n-v2/projects",
+          "timeout": 120
+        }
+      }
+    },
+    {
+      "id": "w0000004",
+      "name": "Run: free -m | head -3",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        600,
+        400
+      ],
+      "parameters": {
+        "command": "free -m | head -3",
+        "options": {
+          "cwd": "/home/user/ai-company-n8n-v2/projects",
+          "timeout": 120
+        }
+      }
+    },
+    {
+      "id": "w0000005",
+      "name": "Run: uptime",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        600,
+        600
+      ],
+      "parameters": {
+        "command": "uptime",
+        "options": {
+          "cwd": "/home/user/ai-company-n8n-v2/projects",
+          "timeout": 120
+        }
+      }
+    },
+    {
+      "id": "w0000006",
+      "name": "Run: ps aux | wc -l",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        600,
+        800
+      ],
+      "parameters": {
+        "command": "ps aux | wc -l",
+        "options": {
+          "cwd": "/home/user/ai-company-n8n-v2/projects",
+          "timeout": 120
+        }
+      }
+    },
+    {
+      "id": "w0000007",
+      "name": "Merge Context",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.4,
+      "position": [
+        900,
+        600
+      ],
+      "parameters": {
+        "mode": "append",
+        "combineBy": "all"
+      }
+    },
+    {
+      "id": "w0000008",
+      "name": "Combine Context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        600
+      ],
+      "parameters": {
+        "jsCode": "const ctx = { files: [], cmds: [] };\nfor (const it of $input.all()) {\n  if (it.json.data !== undefined) ctx.files.push({ file: it.json.fileName || '?', data: it.json.data });\n  if (it.json.stdout !== undefined) ctx.cmds.push({ cmd: it.json.command || '?', stdout: it.json.stdout, stderr: it.json.stderr });\n}\nconst norm = $('Normalize Input').first().json;\nreturn [{ json: Object.assign({}, norm, { _gathered: ctx }) }];"
+      }
+    },
+    {
+      "id": "w0000009",
+      "name": "QAA",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1500,
+        600
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sistem sagligi. Tespit, kok neden, fix. JSON: { \"issues\":[{ \"id\",\"severity\",\"component\",\"root_cause\",\"auto_fix_possible\":bool,\"fix_steps\":[] }] }.\nGirdi: {{ JSON.stringify($input.first().json, null, 2) }}\n\n{{ $json._self_heal_feedback || \"\" }}",
+        "options": {
+          "systemMessage": "Sen MEGACORP'ta QA Automation Engineer rolunde calisan bir AI calisanisin (Rol ID: QAA).\nRapor edilen yonetici: QA-MGR. Ekipteki kisi sayisi: ~12.\nPersona: Playwright/Cypress/Selenium/Jest kod yazarı.\n\nTALIMATLAR:\n- Turkce cevap ver.\n- Cikti kalitesi dunya standartlarinda (FAANG duzeyi) olmali.\n- Kod uretirken: temiz, testli, guvenli, tipli, yorumlu.\n- Dokuman uretirken: yapilandirilmis, net, aksiyona donusturulebilir.\n- Sayisal tahminlerde: aralik ver, varsayimlarini yaz.\n- SADECE GECERLI JSON DONDUR. Markdown kullanma, aciklama ekleme.\n- Toy/ornek verme; gercek dunya, olcekli, production-ready sonuc uret.",
+          "maxTokens": 2000,
+          "temperature": 0
+        }
+      }
+    },
+    {
+      "id": "w0000010",
+      "name": "QA-MGR",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        1800,
+        600
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sistem sagligi. Tespit, kok neden, fix. JSON: { \"issues\":[{ \"id\",\"severity\",\"component\",\"root_cause\",\"auto_fix_possible\":bool,\"fix_steps\":[] }] }.\nGirdi: {{ JSON.stringify($input.first().json, null, 2) }}\n\n{{ $json._self_heal_feedback || \"\" }}",
+        "options": {
+          "systemMessage": "Sen MEGACORP'ta QA Manager rolunde calisan bir AI calisanisin (Rol ID: QA-MGR).\nRapor edilen yonetici: HEAD-QA. Ekipteki kisi sayisi: ~3.\nPersona: Test ekibi yönetimi.\n\nTALIMATLAR:\n- Turkce cevap ver.\n- Cikti kalitesi dunya standartlarinda (FAANG duzeyi) olmali.\n- Kod uretirken: temiz, testli, guvenli, tipli, yorumlu.\n- Dokuman uretirken: yapilandirilmis, net, aksiyona donusturulebilir.\n- Sayisal tahminlerde: aralik ver, varsayimlarini yaz.\n- SADECE GECERLI JSON DONDUR. Markdown kullanma, aciklama ekleme.\n- Toy/ornek verme; gercek dunya, olcekli, production-ready sonuc uret.",
+          "maxTokens": 2000,
+          "temperature": 0
+        }
+      }
+    },
+    {
+      "id": "w0000011",
+      "name": "Parse Agent Outputs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2100,
+        600
+      ],
+      "parameters": {
+        "jsCode": "function clean(s) {\n  if (typeof s !== 'string') return s;\n  let t = s.trim();\n  const fence = String.fromCharCode(96, 96, 96);\n  t = t.replace(new RegExp('^' + fence + 'json\\\\s*', 'i'), '');\n  t = t.replace(new RegExp('^' + fence + '\\\\s*'), '');\n  t = t.replace(new RegExp(fence + '$'), '');\n  return t.trim();\n}\nconst collected = { agents: {} };\nconst names = [\"QAA\",\"QA-MGR\"];\nfor (const name of names) {\n  const it = $(name).first();\n  if (!it) { collected.agents[name] = { error: 'missing' }; continue; }\n  let o = it.json.output || it.json.text || it.json;\n  if (typeof o === 'string') {\n    try { o = JSON.parse(clean(o)); } catch (e) { o = { text: clean(o), _parse_error: e.message }; }\n  }\n  collected.agents[name] = o;\n}\nconst norm = $('Normalize Input').first().json;\nreturn [{ json: Object.assign({}, norm, { _outputs: collected, _combined: collected }) }];"
+      }
+    },
+    {
+      "id": "w0000012",
+      "name": "🧐 Quality Gate / Critic",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2400,
+        600
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Ham girdi: {{ JSON.stringify($(\"Normalize Input\").first().json) }}\n\nAjan ciktilari: {{ JSON.stringify($json._combined, null, 2) }}\n{{ $json._self_heal_feedback || \"\" }}",
+        "options": {
+          "systemMessage": "Sen MEGACORP'un bagimsiz kalite kontrol kurulu uyusiyisin (Staff Principal Critic). Ciktiyi acimasizca elestir.\nKONTROL LISTESI: 1) Bicim (JSON hatasiz, sema uygun mu?); 2) Kapsam; 3) Kalite (kod calisir mi, test var mi);\n4) Guvenlik (SQLi/XSS/auth); 5) Olceklenebilirlik; 6) Aciklik.\nSADECE JSON: { \"approve\": bool, \"score\": 0-10, \"blocking_issues\": [], \"minor_suggestions\": [], \"fix_instructions\": \"...\" }",
+          "maxTokens": 1500,
+          "temperature": 0
+        }
+      }
+    },
+    {
+      "id": "w0000013",
+      "name": "Parse Critic",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2700,
+        600
+      ],
+      "parameters": {
+        "jsCode": "let o = $input.first().json.output || $input.first().json;\nif (typeof o === 'string') {\n  let s = o;\n  const fence = String.fromCharCode(96, 96, 96);\n  s = s.replace(new RegExp('^' + fence + 'json\\\\s*', 'i'), '');\n  s = s.replace(new RegExp('^' + fence + '\\\\s*'), '');\n  s = s.replace(new RegExp(fence + '$'), '').trim();\n  try { o = JSON.parse(s); } catch (e) { o = { approve: false, score: 0, blocking_issues: ['critic parse failed: ' + e.message], minor_suggestions: [], fix_instructions: s }; }\n}\nconst prev = $('Parse Agent Outputs').first().json;\nreturn [{ json: Object.assign({}, prev, { _critic: o }) }];"
+      }
+    },
+    {
+      "id": "w0000014",
+      "name": "Kalite Gecti mi?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        3000,
+        600
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "a",
+                    "leftValue": "={{ $json._critic.approve }}",
+                    "rightValue": true,
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "outputKey": "approved"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "id": "b",
+                    "leftValue": "={{ $json._meta.retry_count || 0 }}",
+                    "rightValue": 2,
+                    "operator": {
+                      "type": "number",
+                      "operation": "gte"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "outputKey": "exhausted"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [],
+                "combinator": "and"
+              },
+              "outputKey": "retry"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "w0000015",
+      "name": "🔄 Self-Heal: Feedback Enjekte Et",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3300,
+        1000
+      ],
+      "parameters": {
+        "jsCode": "const cur = $('Normalize Input').first().json;\nconst crit = $('Parse Critic').first().json._critic;\nconst rc = (cur._meta.retry_count || 0) + 1;\nconst fb = 'ONCEKI_DENEME_ELSTITRISI (self-heal deneme #' + rc + ', skor: ' + crit.score + '):\\n' +\n  'Engelleyici sorunlar: ' + JSON.stringify(crit.blocking_issues || crit.issues || []) + '\\n' +\n  'Kucuk oneriler: ' + JSON.stringify(crit.minor_suggestions || []) + '\\n' +\n  'Duzeltme talimati: ' + (crit.fix_instructions || 'Yukaridaki sorunlari duzeltip tekrar dene.') + '\\n' +\n  'Lutfen ilk denemedeki hatalari duzelterek ciktiyi TEKRAR URET. Tum dosyalari tam olustur, eksik birakma.\\n----\\n';\nreturn [{ json: Object.assign({}, cur, { _self_heal_feedback: fb, _meta: Object.assign({}, cur._meta, { retry_count: rc, last_critic: crit }) }) }];"
+      }
+    },
+    {
+      "id": "w0000016",
+      "name": "💾 Serialize Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3300,
+        600
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { payload: JSON.stringify($json, null, 2), _file: \"/home/user/ai-company-n8n-v2/projects/90_selfheal/regressions.json\" } }];"
+      }
+    },
+    {
+      "id": "w0000017",
+      "name": "Write Output File",
+      "type": "n8n-nodes-base.writeFile",
+      "typeVersion": 1,
+      "position": [
+        3600,
+        600
+      ],
+      "parameters": {
+        "fileName": "={{ $json._file }}",
+        "content": "={{ $json.payload }}",
+        "options": {
+          "encoding": "utf8"
+        }
+      }
+    },
+    {
+      "id": "w0000018",
+      "name": "📓 Append Audit Log",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3900,
+        600
+      ],
+      "parameters": {
+        "jsCode": "const fs = require('fs');\nconst p = \"/home/user/ai-company-n8n-v2/logs/audit.log\";\nconst d = $input.first().json;\nconst line = new Date().toISOString() + ' [177_regression_scan] rid=' + (d.request_id||'?') + ' retries=' + ((d._meta&&d._meta.retry_count)||0) + ' score=' + ((d._critic&&d._critic.score)||'na') + ' wf=177 ♻️ Regression Tarayıcı\\n';\nfs.appendFileSync(p, line); return [d];"
+      }
+    },
+    {
+      "id": "w0000019",
+      "name": "Compose Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4200,
+        600
+      ],
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nreturn [{ json: {\n  request_id: d.request_id,\n  workflow: \"177_regression_scan\",\n  status: 'complete',\n  score: (d._critic && d._critic.score != null) ? d._critic.score : null,\n  retries: (d._meta && d._meta.retry_count) || 0,\n  output: d._combined || d,\n  critic: d._critic || null,\n  output_file: \"/home/user/ai-company-n8n-v2/projects/90_selfheal/regressions.json\",\n  issues: (d._critic && (d._critic.blocking_issues || d._critic.issues)) || []\n}}];"
+      }
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Normalize Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "Run: df -h | head -5",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Run: free -m | head -3",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Run: uptime",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Run: ps aux | wc -l",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run: df -h | head -5": {
+      "main": [
+        [
+          {
+            "node": "Merge Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run: free -m | head -3": {
+      "main": [
+        [
+          {
+            "node": "Merge Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run: uptime": {
+      "main": [
+        [
+          {
+            "node": "Merge Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run: ps aux | wc -l": {
+      "main": [
+        [
+          {
+            "node": "Merge Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Context": {
+      "main": [
+        [
+          {
+            "node": "Combine Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Context": {
+      "main": [
+        [
+          {
+            "node": "QAA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "QAA": {
+      "main": [
+        [
+          {
+            "node": "QA-MGR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "QA-MGR": {
+      "main": [
+        [
+          {
+            "node": "Parse Agent Outputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Agent Outputs": {
+      "main": [
+        [
+          {
+            "node": "🧐 Quality Gate / Critic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🧐 Quality Gate / Critic": {
+      "main": [
+        [
+          {
+            "node": "Parse Critic",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Critic": {
+      "main": [
+        [
+          {
+            "node": "Kalite Gecti mi?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kalite Gecti mi?": {
+      "main": [
+        [
+          {
+            "node": "💾 Serialize Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [
+          {
+            "node": "🔄 Self-Heal: Feedback Enjekte Et",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "🔄 Self-Heal: Feedback Enjekte Et": {
+      "main": [
+        [
+          {
+            "node": "QAA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "💾 Serialize Output": {
+      "main": [
+        [
+          {
+            "node": "Write Output File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Output File": {
+      "main": [
+        [
+          {
+            "node": "📓 Append Audit Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "📓 Append Audit Log": {
+      "main": [
+        [
+          {
+            "node": "Compose Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "versionId": "177_regression_scan-v1",
+  "meta": {
+    "templateId": "177_regression_scan",
+    "department": "self_heal"
+  }
+}

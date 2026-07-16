@@ -1,0 +1,45 @@
+{
+  "name": "MEGACORP AI — World-Class Software Company",
+  "scale": "1000+ AI employees",
+  "workflow_count_target": 70,
+  "operating_system": "local workstation (direct CPU/GPU/disk/network access)",
+  "local_resources": {
+    "cpu": "all cores available via Execute Command",
+    "gpu": "CUDA/Metal accessible via MCP + local subprocess (ollama, pytorch)",
+    "disk": "/home/user/ai-company-n8n-v2/projects/ via Read/Write Files",
+    "network": "HTTP Request node + browser MCP",
+    "terminal": "Execute Command node (bash/python)",
+    "git": "local git CLI via terminal"
+  },
+  "self_healing": {
+    "max_retries": 5,
+    "quality_gates": true,
+    "critic_review_loop": true,
+    "human_escalation_on_fatal": true,
+    "auto_fix_attempts": 3
+  },
+  "workflow_categories": {
+    "orchestrator": { "count": 5, "folder": "orchestrator", "prefix": "00" },
+    "clevel":       { "count": 10, "folder": "clevel", "prefix": "10" },
+    "product":      { "count": 7, "folder": "product", "prefix": "20" },
+    "design":       { "count": 5, "folder": "design", "prefix": "30" },
+    "engineering":  { "count": 10, "folder": "engineering", "prefix": "40" },
+    "ai_ml":        { "count": 5, "folder": "ai_ml", "prefix": "45" },
+    "data":         { "count": 4, "folder": "data", "prefix": "47" },
+    "qa":           { "count": 5, "folder": "qa", "prefix": "50" },
+    "devops":       { "count": 5, "folder": "devops", "prefix": "55" },
+    "security":     { "count": 3, "folder": "security", "prefix": "57" },
+    "sre":          { "count": 4, "folder": "sre", "prefix": "59" },
+    "gtm":          { "count": 6, "folder": "gtm", "prefix": "60" },
+    "sales":        { "count": 4, "folder": "sales", "prefix": "65" },
+    "customer_success": { "count": 5, "folder": "customer_success", "prefix": "70" },
+    "hr":           { "count": 3, "folder": "hr", "prefix": "75" },
+    "legal":        { "count": 3, "folder": "legal", "prefix": "78" },
+    "finance":      { "count": 3, "folder": "finance", "prefix": "80" },
+    "office":       { "count": 2, "folder": "office", "prefix": "82" },
+    "innovation":   { "count": 3, "folder": "innovation", "prefix": "85" },
+    "platform":     { "count": 4, "folder": "platform", "prefix": "88" },
+    "self_heal":    { "count": 5, "folder": "self_heal", "prefix": "90" },
+    "feedback":     { "count": 3, "folder": "feedback", "prefix": "95" }
+  }
+}

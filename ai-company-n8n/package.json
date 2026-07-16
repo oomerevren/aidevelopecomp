@@ -1,0 +1,17 @@
+{
+  "name": "ai-company-n8n",
+  "version": "1.0.0",
+  "description": "100 kişilik tamamı AI çalışanlardan oluşan yazılım şirketi — n8n üzerinde kurgulanmış orchestrator workflow",
+  "main": "index.js",
+  "scripts": {
+    "start": "bash scripts/start_n8n.sh",
+    "import": "node scripts/import_workflows.js",
+    "demo": "node scripts/cli_demo.js",
+    "test:json": "for f in agents/*.json workflows/*.json mcp/*.json; do node -e \"JSON.parse(require('fs').readFileSync('$f','utf8'))\" && echo \"✅ $f\" || echo \"❌ $f HATA\"; done"
+  },
+  "keywords": ["n8n", "ai-agents", "startup", "orchestrator", "multi-agent"],
+  "license": "MIT",
+  "dependencies": {
+    "n8n": "^2.8.4"
+  }
+}

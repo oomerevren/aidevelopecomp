@@ -1,0 +1,121 @@
+{
+    "_comment":  "Bu dosya ~/.n8n/config icine veya n8n UI Settings \u003e AI \u003e MCP altina import edilebilir. n8n \u003e=1.50 MCP client destekler. Her MCP sunucusu AI ajanlarina lokal kaynaklara erisim saglar: terminal calistirma, dosya okuma/yazma, web kazima, github, sqlite, python calistirma vs.",
+    "mcpServers":  {
+                       "filesystem":  {
+                                          "command":  "npx",
+                                          "args":  [
+                                                       "-y",
+                                                       "C:\\\\Users\\\\ömer\\\\Pictures\\\\Yeni klasör\\\\ai-company-n8n-v2\\\\projects",
+                                                       "C:\\\\Users\\\\ömer\\\\Pictures\\\\Yeni klasör\\\\ai-company-n8n-v2",
+                                                       "/home/user/ai-company-n8n-v2"
+                                                   ],
+                                          "env":  {
+
+                                                  }
+                                      },
+                       "terminal":  {
+                                        "command":  "npx",
+                                        "args":  [
+                                                     "-y",
+                                                     "@smithery/mcp-bash"
+                                                 ],
+                                        "env":  {
+                                                    "ALLOWED_DIRS":  "C:\\\\Users\\\\ömer\\\\Pictures\\\\Yeni klasör\\\\ai-company-n8n-v2\\\\projects"
+                                                }
+                                    },
+                       "github":  {
+                                      "command":  "npx",
+                                      "args":  [
+                                                   "-y",
+                                                   "@modelcontextprotocol/server-github"
+                                               ],
+                                      "env":  {
+                                                  "GITHUB_PERSONAL_ACCESS_TOKEN":  "${GITHUB_TOKEN}"
+                                              }
+                                  },
+                       "browser":  {
+                                       "command":  "npx",
+                                       "args":  [
+                                                    "-y",
+                                                    "@modelcontextprotocol/server-puppeteer"
+                                                ],
+                                       "env":  {
+
+                                               }
+                                   },
+                       "sqlite":  {
+                                      "command":  "npx",
+                                      "args":  [
+                                                   "-y",
+                                                   "@modelcontextprotocol/server-sqlite",
+                                                   "C:\\\\Users\\\\ömer\\\\Pictures\\\\Yeni klasör\\\\ai-company-n8n-v2\\\\projects\\\\db\\\\company.db"
+                                               ],
+                                      "env":  {
+
+                                              }
+                                  },
+                       "postgres":  {
+                                        "command":  "npx",
+                                        "args":  [
+                                                     "-y",
+                                                     "@modelcontextprotocol/server-postgres",
+                                                     "postgresql://${PGUSER}:${PGPASSWORD}@${PGHOST}:${PGPORT}/${PGDB}"
+                                                 ],
+                                        "env":  {
+
+                                                }
+                                    },
+                       "slack":  {
+                                     "command":  "npx",
+                                     "args":  [
+                                                  "-y",
+                                                  "@modelcontextprotocol/server-slack"
+                                              ],
+                                     "env":  {
+                                                 "SLACK_BOT_TOKEN":  "${SLACK_TOKEN}",
+                                                 "SLACK_TEAM_ID":  "${SLACK_TEAM}"
+                                             }
+                                 },
+                       "google-drive":  {
+                                            "command":  "npx",
+                                            "args":  [
+                                                         "-y",
+                                                         "@modelcontextprotocol/server-gdrive"
+                                                     ],
+                                            "env":  {
+
+                                                    }
+                                        },
+                       "memory":  {
+                                      "command":  "npx",
+                                      "args":  [
+                                                   "-y",
+                                                   "@modelcontextprotocol/server-memory"
+                                               ],
+                                      "env":  {
+                                                  "MEMORY_FILE_PATH":  "C:\\\\Users\\\\ömer\\\\Pictures\\\\Yeni klasör\\\\ai-company-n8n-v2\\\\shared\\\\memory.json"
+                                              }
+                                  },
+                       "fetch":  {
+                                     "command":  "npx",
+                                     "args":  [
+                                                  "-y",
+                                                  "@modelcontextprotocol/server-fetch"
+                                              ],
+                                     "env":  {
+
+                                             }
+                                 },
+                       "python":  {
+                                      "_note":  "Python REPL â€” local python kod calistirir (GPU/cpu erisimi)",
+                                      "command":  "uvx",
+                                      "args":  [
+                                                   "mcp-python-repl"
+                                               ],
+                                      "env":  {
+
+                                              }
+                                  }
+                   }
+}
+
